@@ -51,7 +51,6 @@ func newHCPFromHubRBACController(t *testing.T, clusterName, hubNS string, objs .
 		hubClient:           cl,
 		log:                 zapr.NewLogger(newHCPFromHubRBACLogger(t)),
 		clusterName:         clusterName,
-		localClusterName:    util.LocalClusterName,
 		hubManagerNamespace: hubNS,
 	}
 }
@@ -92,7 +91,6 @@ func Test_ensureHCPFromHubProxyRBAC_WhenLocalCluster_ItShouldSkip(t *testing.T) 
 
 func Test_ensureHCPFromHubProxyRBAC_WhenRenamedSelfManagedCluster_ItShouldSkip(t *testing.T) {
 	c := newHCPFromHubRBACController(t, "hub-a", "", hubManagedCluster("hub-a", true))
-	c.localClusterName = "hub-a"
 	require.NoError(t, c.ensureHCPFromHubProxyRBAC(context.Background()),
 		"expected skip when the hub ManagedCluster has local-cluster=true")
 
@@ -107,7 +105,6 @@ func Test_ensureHCPFromHubProxyRBAC_WhenNestedHubImportedAsOwnName_ItShouldBind(
 	// ManagedCluster is not labeled local-cluster=true — same topology as a nested
 	// ACM hub imported under its self-managed name.
 	c := newHCPFromHubRBACController(t, "hub-a", "multicluster-engine", hubManagedCluster("hub-a", false))
-	c.localClusterName = "hub-a"
 	require.NoError(t, c.ensureHCPFromHubProxyRBAC(context.Background()),
 		"nested hub imported under its own name must still get the remote proxy binding")
 

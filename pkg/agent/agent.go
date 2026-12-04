@@ -317,7 +317,6 @@ func (o *AgentOptions) runControllerManager(ctx context.Context) error {
 		spokeClient: spokeKubeClient, hubClient: hubClient, log: o.Log.WithName("addon-status-controller"),
 		addonNsn:            types.NamespacedName{Namespace: o.SpokeClusterName, Name: util.AddonControllerName},
 		clusterName:         o.SpokeClusterName,
-		localClusterName:    getSelfManagedClusterName(ctx, spokeKubeClient, o.Log),
 		hubManagerNamespace: o.HubManagerNamespace,
 	}
 
@@ -332,7 +331,11 @@ func (o *AgentOptions) runControllerManager(ctx context.Context) error {
 		return fmt.Errorf("unable to update initial addon status: err: %w", err)
 	}
 
-	aCtrl.localClusterName = addonStatusController.localClusterName
+	if err := addonStatusController.ensureHCPFromHubProxyRBAC(ctx); err != nil {
+		o.Log.Error(err, "initial HCP from-hub proxy RBAC ensure failed; addon status controller will retry")
+	}
+
+	aCtrl.localClusterName = getSelfManagedClusterName(ctx, spokeKubeClient, o.Log)
 
 	externalSecretController := &ExternalSecretController{
 		hubClient:        hubClient,
@@ -1594,6 +1597,11 @@ func (o *AgentOptions) runCleanup(ctx context.Context, uCtrl *install.UpgradeCon
 
 	if spokeClient != nil {
 		if err := deleteHCPFromHubProxyRBAC(ctx, spokeClient); err != nil {
+			log.Error(err, "failed to delete HCP from-hub proxy ClusterRoleBinding")
+			return err
+		}
+	} else if uCtrl != nil && uCtrl.SpokeUncachedClient() != nil {
+		if err := deleteHCPFromHubProxyRBAC(ctx, uCtrl.SpokeUncachedClient()); err != nil {
 			log.Error(err, "failed to delete HCP from-hub proxy ClusterRoleBinding")
 			return err
 		}

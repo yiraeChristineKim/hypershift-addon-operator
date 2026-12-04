@@ -963,9 +963,8 @@ func (suite *AgentTestSuite) TestInitialAddonStatus() {
 		spokeClient:      suite.controller.hubClient,
 		hubClient:        suite.controller.hubClient,
 		log:              suite.controller.log,
-		addonNsn:         types.NamespacedName{Namespace: suite.controller.clusterName, Name: util.AddonControllerName},
-		clusterName:      suite.controller.clusterName,
-		localClusterName: util.LocalClusterName,
+		addonNsn:    types.NamespacedName{Namespace: suite.controller.clusterName, Name: util.AddonControllerName},
+		clusterName: suite.controller.clusterName,
 	}
 
 	err = addonStatusController.UpdateInitialStatus(ctx)

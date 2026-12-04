@@ -45,6 +45,11 @@ type UpgradeController struct {
 	installfailed             bool // previous installation failed - retry needed on next attempt
 }
 
+// SpokeUncachedClient returns the spoke cluster client used for install and cleanup.
+func (u *UpgradeController) SpokeUncachedClient() client.Client {
+	return u.spokeUncachedClient
+}
+
 func NewUpgradeController(hubClient, spokeClient client.Client, logger logr.Logger, addonName, addonNamespace, clusterName, operatorImage,
 	pullSecretName string, withOverride bool, context context.Context) *UpgradeController {
 	return &UpgradeController{

@@ -37,7 +37,6 @@ type AddonStatusController struct {
 	log                 logr.Logger
 	addonNsn            types.NamespacedName
 	clusterName         string
-	localClusterName    string
 	hubManagerNamespace string
 }
 
