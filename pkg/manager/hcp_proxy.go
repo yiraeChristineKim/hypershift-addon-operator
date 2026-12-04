@@ -164,7 +164,8 @@ type CreateRequest struct {
 	// the hypershift-operator can reference them immediately.
 	// On local-cluster they are created as the impersonated caller (spoke RBAC is the user's).
 	// On a remote hosting cluster they are created as the hub manager cluster-proxy user
-	// bound to acm-hcp-hosting:admin.
+	// bound to acm-hcp-hosting:admin. That ClusterRole can create ConfigMaps; it cannot
+	// create Roles or Namespaces.
 	ExtraObjects []runtime.RawExtension `json:"extraObjects,omitempty"`
 }
 

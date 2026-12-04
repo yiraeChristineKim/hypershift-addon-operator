@@ -37,27 +37,29 @@ Virtualization; workers are KubeVirt VMs on the hosting cluster (or on a separat
 | OpenShift Virtualization | **HyperConverged** instance in `openshift-cnv` (Console or CLI); **`virt-api`** and **`virt-handler`** healthy. OLM subscription alone is not enough — without a HyperConverged CR, no VM workers are created |
 | Nested virtualization | Worker nodes must expose KVM (**`/dev/kvm`**). On public clouds, use instance types/SKUs with nested virt enabled |
 | Storage class | A StorageClass for NodePool root volumes (**`--root-volume-storage-class`**). Match volume mode/access modes to your platform (see `hcp from-hub create kubevirt --help`) |
-| `clusters` namespace | Default for `hcp from-hub`; the proxy can create it on create if missing |
+| `clusters` namespace | Default for `hcp from-hub`. On `local-cluster` the proxy creates it if missing. On a remote hosting cluster, create the namespace first — `acm-hcp-hosting:admin` cannot create namespaces |
 | Pull secret and SSH key | **`--pull-secret`** (and optionally **`--generate-ssh`**) on the CLI, or existing Secrets in the hosting namespace referenced by the HostedCluster |
 | KubeVirt CAPI provider | Shipped with the HyperShift operator on MCE (no separate install) |
 | AWS OIDC / cloud creds | **Not required** for KubeVirt (unlike AWS/Azure HostedClusters) |
 
-**Verify on the hosting cluster (examples):**
+**Verify (hub vs hosting API):**
 
 ```bash
-# On the hub: ManagedClusterAddOn lives in the hosting ManagedCluster namespace
-oc get managedclusteraddon hypershift-addon -n <hosting-cluster-name>
+# Hub kubeconfig — ManagedClusterAddOn is namespaced under the hosting ManagedCluster name
+HOSTING_CLUSTER=<hosting-managedcluster-name>
+oc get managedclusteraddon hypershift-addon -n "${HOSTING_CLUSTER}"
 
-# On the hosting cluster
+# Hosting cluster API (HyperShift / virtualization run here; use that cluster's kubeconfig)
 oc get deployment -n hypershift operator
 
 # OpenShift Virtualization
 oc get hyperconverged -n openshift-cnv
 oc get pods -n openshift-cnv -l kubevirt.io=virt-handler
 
-# Nested virt: pick a worker, then confirm /dev/kvm exists (expect a character device)
+# Nested virt: worker must expose KVM (character device, commonly group kvm)
 NODE=$(oc get nodes -l node-role.kubernetes.io/worker -o jsonpath='{.items[0].metadata.name}')
-oc debug "node/${NODE}" -- chroot /host ls -l /dev/kvm
+oc debug "node/${NODE}" -- chroot /host sh -c 'test -c /dev/kvm && ls -l /dev/kvm'
+# Example OK: crw-rw---- 1 root kvm ... /dev/kvm
 
 # Storage classes for VM disks
 oc get storageclass
@@ -373,7 +375,8 @@ Each platform subcommand accepts the **same flags** as the corresponding
 2. Parses the YAML to extract `HostedCluster`, `NodePool(s)`, `Secret`, and extra objects (`Role` or `ConfigMap`). The proxy rejects other extra-object GVKs before any spoke writes.
 3. Stamps client-side labels (see [Resource labels](#resource-labels)).
 4. Calls `GET .../hostedclusters/{name}/validate` (duplicate HostedCluster name, NodePool CPU architecture) before rendering/POSTing infrastructure, then POSTs a `CreateRequest` to the HCP proxy's create endpoint, which creates the resources in dependency order:
-   `Namespace → Secrets → ExtraObjects → HostedCluster → NodePool(s)`
+   `Namespace → Secrets → ExtraObjects → HostedCluster → NodePool(s)`.
+   On **`local-cluster`**, the proxy creates the Namespace when missing. On a **remote** hosting cluster, create the namespace first (the bound `acm-hcp-hosting:admin` role cannot create Namespaces or Roles).
 
 ### Examples
 

@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/go-logr/logr"
 	"github.com/stolostron/hypershift-addon-operator/pkg/util"
@@ -24,6 +25,9 @@ import (
 var (
 	operatorDeploymentNsn    = types.NamespacedName{Namespace: util.HypershiftOperatorNamespace, Name: util.HypershiftOperatorName}
 	externalDNSDeploymentNsn = types.NamespacedName{Namespace: util.HypershiftOperatorNamespace, Name: util.HypershiftOperatorExternalDNSName}
+
+	// hcpFromHubProxyRBACRequeueAfter retries remote-spoke CRB ensure without failing addon Available.
+	hcpFromHubProxyRBACRequeueAfter = time.Minute
 )
 
 // AddonStatusController reconciles Hypershift addon status
@@ -68,11 +72,6 @@ func (c *AddonStatusController) Reconcile(ctx context.Context, req ctrl.Request)
 	c.log.Info(fmt.Sprintf("reconciling Deployment %s", req))
 	defer c.log.Info(fmt.Sprintf("done reconcile Deployment %s", req))
 
-	if err := c.ensureHCPFromHubProxyRBAC(ctx); err != nil {
-		c.log.Error(err, "failed to ensure HCP from-hub cluster-proxy RBAC")
-		return ctrl.Result{}, err
-	}
-
 	checkExtDNS, err := c.shouldCheckExternalDNSDeployment(ctx)
 	if err != nil {
 		return ctrl.Result{}, err
@@ -106,6 +105,13 @@ func (c *AddonStatusController) Reconcile(ctx context.Context, req ctrl.Request)
 		c.log.Info("updated ManagedClusterAddOnStatus")
 	} else {
 		c.log.V(4).Info("skip updating updated ManagedClusterAddOnStatus")
+	}
+
+	if err := c.ensureHCPFromHubProxyRBAC(ctx); err != nil {
+		// HCP from-hub RBAC is auxiliary (remote hosting clusters only). Hub API
+		// blips during skip classification must not mark the addon Degraded.
+		c.log.Error(err, "failed to ensure HCP from-hub cluster-proxy RBAC; will retry")
+		return ctrl.Result{RequeueAfter: hcpFromHubProxyRBACRequeueAfter}, nil
 	}
 
 	return ctrl.Result{}, nil
