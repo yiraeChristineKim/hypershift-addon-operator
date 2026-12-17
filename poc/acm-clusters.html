@@ -1,0 +1,3220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACM Clusters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* Layout: fixed masthead + floating rounded nav panel and content panel on a grey page,
+   mirroring the PatternFly 6 OpenShift console shell used by stolostron/console. */
+:root {
+  --font-text: "Red Hat Text", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Red Hat Display", "Red Hat Text", Arial, sans-serif;
+
+  --page-bg: #f0f0f0;
+  --masthead-bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-sunken: #fafafa;
+  --border: #e4e4e4;
+  --border-strong: #c7c7c7;
+
+  --text: #151515;
+  --text-muted: #4d4d4d;
+  --text-subtle: #6a6e73;
+  --text-disabled: #a3a3a3;
+
+  --link: #0066cc;
+  --link-hover: #004d99;
+  --accent: #0066cc;
+  --accent-hover: #004d99;
+  --accent-soft: #e7f1fa;
+  --brand-red: #ee0000;
+
+  --success: #3d7317;
+  --warning: #b37400;
+  --danger: #b1380b;
+  --info: #0066cc;
+  --neutral: #6a6e73;
+
+  --chip-bg: #f0f0f0;
+  --chip-border: transparent;
+  --pill-ok-bg: #dff0c8;
+  --pill-ok-fg: #151515;
+  /* Terminal block — deliberately dark in both themes, like a real console. */
+  --term-bg: #0f1113;
+  --term-fg: #f2f2f2;
+  --term-dim: #8b949e;
+  --term-border: #30363d;
+  --banner-bg: #cfe7fc;
+  --row-hover: #f6f6f6;
+  --selected: #e7f1fa;
+
+  --shadow-panel: 0 1px 2px rgba(0,0,0,.08), 0 0 3px rgba(0,0,0,.05);
+  --shadow-menu: 0 4px 10px rgba(0,0,0,.14), 0 0 2px rgba(0,0,0,.08);
+  --radius: 10px;
+  --radius-sm: 4px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-bg: #0f1214;
+    --masthead-bg: #15191c;
+    --surface: #1b1f22;
+    --surface-sunken: #202528;
+    --border: #343a3f;
+    --border-strong: #4d5358;
+
+    --text: #e8e8e8;
+    --text-muted: #c2c6ca;
+    --text-subtle: #9aa0a6;
+    --text-disabled: #6a7075;
+
+    --link: #92c5f9;
+    --link-hover: #b9dcff;
+    --accent: #4394e5;
+    --accent-hover: #6cb0f0;
+    --accent-soft: #1d2b3a;
+    --brand-red: #ff5c5c;
+
+    --success: #7ac142;
+    --warning: #f0ab00;
+    --danger: #fd7e6c;
+    --info: #92c5f9;
+    --neutral: #9aa0a6;
+
+    --chip-bg: #2b3136;
+    --chip-border: #3b4248;
+    --pill-ok-bg: #2c4019;
+    --pill-ok-fg: #e8e8e8;
+    --banner-bg: #16314a;
+    --row-hover: #23282c;
+    --selected: #1d2b3a;
+
+    --shadow-panel: 0 1px 2px rgba(0,0,0,.5);
+    --shadow-menu: 0 6px 16px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page-bg: #0f1214;
+  --masthead-bg: #15191c;
+  --surface: #1b1f22;
+  --surface-sunken: #202528;
+  --border: #343a3f;
+  --border-strong: #4d5358;
+  --text: #e8e8e8;
+  --text-muted: #c2c6ca;
+  --text-subtle: #9aa0a6;
+  --text-disabled: #6a7075;
+  --link: #92c5f9;
+  --link-hover: #b9dcff;
+  --accent: #4394e5;
+  --accent-hover: #6cb0f0;
+  --accent-soft: #1d2b3a;
+  --brand-red: #ff5c5c;
+  --success: #7ac142;
+  --warning: #f0ab00;
+  --danger: #fd7e6c;
+  --info: #92c5f9;
+  --neutral: #9aa0a6;
+  --chip-bg: #2b3136;
+  --chip-border: #3b4248;
+  --pill-ok-bg: #2c4019;
+  --pill-ok-fg: #e8e8e8;
+  --banner-bg: #16314a;
+  --row-hover: #23282c;
+  --selected: #1d2b3a;
+  --shadow-panel: 0 1px 2px rgba(0,0,0,.5);
+  --shadow-menu: 0 6px 16px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; }
+button { font: inherit; color: inherit; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 2px; }
+.icon { width: 1em; height: 1em; fill: currentColor; flex: none; vertical-align: -.125em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- masthead ---------- */
+.masthead {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; align-items: center; gap: 8px;
+  height: 60px; padding: 0 16px;
+  background: var(--masthead-bg);
+  border-bottom: 1px solid var(--border);
+}
+.mh-toggle {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; cursor: pointer; font-size: 18px; color: var(--text-muted);
+}
+.mh-toggle:hover { background: rgba(127,127,127,.14); }
+.brand { display: flex; align-items: center; gap: 10px; margin-left: 4px; }
+.brand-word { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-word b { font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: -.1px; }
+.brand-word span { font-family: var(--font-display); font-size: 15px; font-weight: 400; }
+.mh-right { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.mh-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  min-width: 36px; height: 36px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--text-muted); font-size: 15px; cursor: pointer;
+}
+.mh-btn:hover { background: rgba(127,127,127,.14); color: var(--text); }
+.mh-btn .count { font-size: 13px; font-weight: 500; color: var(--text); }
+.mh-user { font-size: 14px; color: var(--text); padding: 0 10px; }
+
+/* ---------- shell ---------- */
+.shell { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+.panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-panel); }
+
+/* ---------- sidebar ---------- */
+.sidenav {
+  width: 268px; flex: none;
+  position: sticky; top: 72px;
+  height: calc(100vh - 84px);
+  display: flex; flex-direction: column;
+  padding: 14px 10px 10px;
+  overflow: hidden auto;
+}
+.sidenav[hidden] { display: none; }
+.perspective {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 12px; margin-bottom: 14px;
+  border: 1px solid var(--border-strong); border-radius: 24px;
+  background: var(--surface); color: var(--text);
+  font-size: 14px; font-weight: 500; cursor: pointer; text-align: left;
+}
+.perspective:hover { border-color: var(--text-subtle); }
+.perspective .caret { margin-left: auto; color: var(--text-subtle); }
+.nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.nav-item > .nav-link,
+.nav-item > .nav-group-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 14px; border: 0; border-radius: 20px;
+  background: transparent; color: var(--text-muted);
+  font-size: 14px; cursor: pointer; text-align: left;
+}
+.nav-item > .nav-link:hover,
+.nav-item > .nav-group-btn:hover { background: rgba(127,127,127,.12); color: var(--text); text-decoration: none; }
+.nav-group-btn .caret { margin-left: auto; font-size: 11px; color: var(--text-subtle); transition: transform .15s ease; }
+.nav-group-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.nav-sub { list-style: none; margin: 2px 0 2px; padding: 0 0 0 10px; display: flex; flex-direction: column; gap: 1px; border-left: 2px solid transparent; }
+.nav-sub .nav-link { padding-left: 14px; }
+.nav-item.is-current > .nav-link {
+  background: var(--surface); color: var(--text); font-weight: 500;
+  border: 1px solid var(--accent); border-radius: 20px;
+  box-shadow: inset 0 0 0 1px rgba(0,102,204,.12);
+}
+.nav-sub-wrap { position: relative; }
+.nav-sub-wrap::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px;
+  border-radius: 2px; background: var(--brand-red);
+}
+.nav-foot { margin-top: auto; padding: 14px 8px 2px; }
+
+/* ---------- content ---------- */
+.content { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.banner {
+  display: flex; gap: 8px; justify-content: center; align-items: center;
+  padding: 10px 16px; background: var(--banner-bg); color: var(--text);
+  border-radius: var(--radius) var(--radius) 0 0; font-size: 14px; text-align: center;
+}
+.banner a { text-decoration: underline; }
+.page-head { padding: 16px 24px 0; }
+.page-title-row { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.page-title {
+  font-family: var(--font-display); font-size: 25px; font-weight: 500;
+  margin: 0; letter-spacing: -.2px; text-wrap: balance;
+}
+.title-help {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-top: 4px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text-subtle); cursor: pointer; font-size: 15px;
+}
+.title-help:hover { color: var(--accent); }
+.head-actions { margin-left: auto; display: flex; align-items: center; gap: 16px; padding-top: 6px; }
+.head-actions a { text-decoration: underline; }
+
+/* tabs */
+.tabs { display: flex; gap: 0; margin-top: 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: thin; }
+.tab {
+  position: relative; flex: none; padding: 12px 16px;
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 15px; cursor: pointer; white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--text); font-weight: 500; }
+.tab[aria-selected="true"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px;
+  height: 3px; border-radius: 2px 2px 0 0; background: var(--brand-red);
+}
+
+/* toolbar */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 24px 8px; }
+.split-check {
+  display: flex; align-items: stretch;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface);
+}
+.split-check label { display: grid; place-items: center; padding: 0 10px; cursor: pointer; }
+.split-check .split-caret {
+  display: grid; place-items: center; width: 30px; border: 0; border-left: 1px solid var(--border);
+  background: transparent; color: var(--text-muted); cursor: pointer; font-size: 11px;
+}
+.split-check .split-caret:hover { background: var(--row-hover); }
+.search-group { display: flex; align-items: stretch; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; width: 270px; max-width: 100%;
+  padding: 0 10px; height: 36px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
+}
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.search-box svg { color: var(--text-subtle); }
+.search-box input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px;
+  border-radius: var(--radius-sm); border: 1px solid transparent; background: transparent;
+  color: var(--text); font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--row-hover); }
+.btn-outline { border-color: var(--border-strong); background: var(--surface); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary { border-color: var(--accent); color: var(--accent); background: var(--surface); font-weight: 500; }
+.btn-secondary:hover { background: var(--accent-soft); }
+.btn-plain { width: 36px; padding: 0; justify-content: center; color: var(--text-muted); }
+.btn-plain:hover { color: var(--text); background: var(--row-hover); }
+.btn[disabled] { color: var(--text-disabled); cursor: not-allowed; background: transparent; border-color: var(--border); }
+.btn[disabled]:hover { background: transparent; }
+.toolbar-spacer { flex: 1 1 auto; }
+
+.subbar { display: flex; align-items: center; gap: 10px; padding: 2px 24px 6px; flex-wrap: wrap; }
+.chipbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 24px 8px; }
+.chipbar:empty { display: none; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px;
+  border: 1px solid var(--border-strong); border-radius: 20px; background: var(--surface); font-size: 13px;
+}
+.filter-chip button { border: 0; background: transparent; cursor: pointer; color: var(--text-subtle); line-height: 1; font-size: 12px; }
+.filter-chip button:hover { color: var(--text); }
+.pager { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--text-muted); }
+.pager .count { color: var(--text); }
+.pager-btn {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 12px;
+}
+.pager-btn:hover:not([disabled]) { background: var(--row-hover); color: var(--text); }
+.pager-btn[disabled] { color: var(--text-disabled); cursor: not-allowed; }
+.page-input {
+  width: 48px; height: 32px; text-align: center; font: inherit; color: var(--text);
+  border: 1px solid var(--chip-bg); border-radius: var(--radius-sm); background: var(--chip-bg);
+}
+.page-input:focus { border-color: var(--accent); }
+
+/* ---------- table ---------- */
+.table-wrap { overflow-x: auto; }
+table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font-size: 14px; }
+.clusters thead th {
+  position: sticky; top: 0; z-index: 1;
+  padding: 10px 12px; text-align: left; white-space: nowrap;
+  background: var(--surface); color: var(--text);
+  font-family: var(--font-display); font-weight: 500; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.clusters thead th.sortable { cursor: pointer; user-select: none; }
+.clusters thead th.sortable:hover { color: var(--accent); }
+.clusters thead th .sort-ind { margin-left: 6px; color: var(--text-disabled); font-size: 10px; }
+.clusters thead th.is-sorted .sort-ind { color: var(--accent); }
+.clusters td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; white-space: nowrap; }
+.clusters td .labels { white-space: normal; min-width: 240px; }
+.clusters tbody tr:hover { background: var(--row-hover); }
+.clusters tbody tr.is-selected { background: var(--selected); }
+.col-check, .col-kebab { width: 44px; }
+.cell-name a { font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.cell-sub { display: block; color: var(--text-subtle); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.status { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.status svg { font-size: 15px; }
+.status a { text-decoration: none; }
+.status a:hover { text-decoration: underline; }
+.s-ready { color: var(--success); }
+.s-progress { color: var(--info); }
+.s-warn { color: var(--warning); }
+.s-danger { color: var(--danger); }
+.s-unknown { color: var(--neutral); }
+.status .label { color: var(--link); }
+.status.s-danger .label { color: var(--danger); }
+.status.s-unknown .label { color: var(--text-muted); }
+
+.update-link { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; white-space: nowrap; }
+.infra { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.infra-mark {
+  display: grid; place-items: center; min-width: 30px; height: 20px; padding: 0 5px;
+  border-radius: 3px; background: var(--chip-bg); border: 1px solid var(--chip-border);
+  font-size: 10px; font-weight: 700; letter-spacing: .3px; color: var(--text-muted); text-transform: lowercase;
+}
+.aws-mark { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+.aws-word { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: -.4px; color: var(--text); }
+.aws-swoosh { display: block; width: 30px; height: 7px; }
+
+.labels { display: flex; flex-wrap: wrap; gap: 6px; max-width: 340px; }
+.chip {
+  display: inline-block; max-width: 100%; padding: 2px 9px; border-radius: 20px;
+  background: var(--chip-bg); border: 1px solid var(--chip-border);
+  font-size: 12px; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip-more { border: 0; background: transparent; color: var(--link); font-size: 13px; cursor: pointer; padding: 2px 0; }
+.chip-more:hover { text-decoration: underline; }
+
+.count-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px;
+  border-radius: 20px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.count-pill svg { font-size: 13px; }
+.cp-ok { background: var(--pill-ok-bg); color: var(--pill-ok-fg); }
+.cp-warn { background: rgba(179,116,0,.16); color: var(--warning); }
+.cp-bad { background: rgba(177,56,11,.14); color: var(--danger); }
+.cp-none { background: var(--chip-bg); color: var(--text-subtle); }
+.count-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+.kebab { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; }
+.kebab:hover { background: rgba(127,127,127,.16); color: var(--text); }
+
+/* ---------- stacked (card) view — matches the console's narrow layout ---------- */
+.stack-list { display: flex; flex-direction: column; }
+.stack-card { position: relative; padding: 22px 24px 26px; border-bottom: 1px solid var(--border); }
+.stack-card.is-selected { background: var(--selected); }
+.stack-card:hover { background: var(--row-hover); }
+.stack-card.is-selected:hover { background: var(--selected); }
+.stack-tools { position: absolute; top: 14px; right: 18px; display: flex; align-items: center; gap: 6px; }
+.stack-grid { display: grid; grid-template-columns: minmax(180px, 34%) minmax(0, 1fr); gap: 12px 24px; }
+.stack-grid dt { font-weight: 700; color: var(--text); }
+.stack-grid dd { margin: 0; min-width: 0; }
+.stack-grid .labels { flex-direction: column; align-items: flex-start; max-width: none; gap: 7px; }
+.stack-grid .chip-more { margin-top: 7px; }
+.cluster-link { text-decoration: underline; text-underline-offset: 2px; }
+
+/* empty state */
+.empty { padding: 72px 24px; text-align: center; color: var(--text-muted); }
+.empty h3 { font-family: var(--font-display); font-size: 18px; margin: 0 0 6px; color: var(--text); }
+.empty p { margin: 0 auto 18px; max-width: 46ch; }
+
+.table-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 24px 18px; }
+.foot-pager { margin-left: auto; display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+
+/* menus */
+.menu-anchor { position: relative; }
+.menu {
+  position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; min-width: 210px;
+  padding: 6px 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-menu);
+}
+.menu.right { left: auto; right: 0; }
+.menu[hidden] { display: none; }
+.menu button, .menu label {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 14px;
+  border: 0; background: transparent; color: var(--text); font-size: 14px; text-align: left; cursor: pointer;
+}
+.menu button:hover, .menu label:hover { background: var(--row-hover); }
+.menu button[disabled] { color: var(--text-disabled); cursor: not-allowed; background: transparent; }
+.menu .menu-head { padding: 6px 14px; font-size: 12px; font-weight: 700; color: var(--text-subtle); text-transform: uppercase; letter-spacing: .4px; }
+.menu .sep { height: 1px; margin: 6px 0; background: var(--border); }
+.menu input[type="checkbox"] { margin: 0; }
+
+/* ---------- hosted control planes tab ---------- */
+.hosting-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface-sunken);
+}
+.hosting-bar .hb-label { font-weight: 700; }
+.hb-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: 4px; }
+.fact {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
+  border-radius: 20px; background: var(--chip-bg); border: 1px solid var(--chip-border);
+  font-size: 12.5px; color: var(--text-muted);
+}
+.fact b { font-weight: 500; color: var(--text); }
+.fact.ok { color: var(--success); }
+.fact.bad { color: var(--danger); }
+.hosting-select {
+  height: 36px; min-width: 230px; padding: 0 10px; font: inherit; color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
+}
+
+.alert {
+  display: flex; gap: 12px; align-items: flex-start; margin: 20px 24px;
+  padding: 14px 16px; border-radius: 6px; border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--neutral); background: var(--surface-sunken);
+}
+.alert h4 { margin: 0 0 4px; font-family: var(--font-display); font-size: 15px; font-weight: 500; }
+.alert p { margin: 0; color: var(--text-muted); }
+.alert.warn { border-inline-start-color: var(--warning); }
+.alert.danger { border-inline-start-color: var(--danger); }
+.alert.info { border-inline-start-color: var(--info); }
+.alert .alert-icon { font-size: 16px; margin-top: 2px; }
+.alert.warn .alert-icon { color: var(--warning); }
+.alert.danger .alert-icon { color: var(--danger); }
+.alert.info .alert-icon { color: var(--info); }
+
+.badge {
+  display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--surface);
+}
+.badge.from-hub { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.badge.imported { border-color: var(--success); color: var(--success); background: rgba(61,115,23,.1); }
+
+/* ---------- hosted cluster detail + job log ---------- */
+.detail-head { padding: 18px 24px 0; }
+.crumb { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; }
+.crumb:hover { text-decoration: underline; }
+.detail-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 6px; }
+.detail-title h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+
+.action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.btn-danger { border: 1px solid var(--danger); color: var(--danger); background: var(--surface); font-weight: 500; }
+.btn-danger:hover { background: rgba(177,56,11,.08); }
+.btn-danger-solid { background: var(--danger); border: 1px solid var(--danger); color: #fff; font-weight: 500; }
+.btn-danger-solid:hover { background: #8e2d09; border-color: #8e2d09; }
+.btn-danger-solid[disabled] { background: var(--border); border-color: var(--border); color: var(--text-disabled); }
+
+.detail-tabs { display: flex; gap: 0; margin: 18px 24px 0; border-bottom: 1px solid var(--border); }
+.dtab { position: relative; padding: 9px 14px; border: 0; background: none; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+.dtab:hover { color: var(--text); }
+.dtab[aria-selected="true"] { color: var(--text); font-weight: 500; }
+.dtab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; border-radius: 2px 2px 0 0; background: var(--brand-red); }
+
+.hist-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hist-table th { padding: 10px 12px; text-align: left; font-family: var(--font-display); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.hist-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.hist-table tbody tr { cursor: pointer; }
+.hist-table tbody tr:hover { background: var(--row-hover); }
+.hist-table tbody tr.is-open { background: var(--selected); }
+.kind-pill { display: inline-block; padding: 1px 9px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--chip-bg); color: var(--text-muted); }
+.kind-pill.create { background: var(--accent-soft); color: var(--accent); }
+.kind-pill.destroy { background: rgba(177,56,11,.1); color: var(--danger); }
+
+.danger-box { border: 1px solid var(--danger); border-radius: 6px; padding: 14px 16px; background: rgba(177,56,11,.05); margin-bottom: 18px; }
+.danger-box h4 { margin: 0 0 6px; font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--danger); }
+.danger-box ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-muted); }
+.danger-box li { margin-bottom: 3px; }
+
+.job-wrap { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px; padding: 20px 24px 26px; align-items: start; }
+.job-panel { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--surface-sunken); }
+.job-panel h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+.job-panel .job-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.phases { list-style: none; margin: 0; padding: 0; }
+.phase { display: flex; gap: 10px; padding: 7px 0; font-size: 13.5px; }
+.phase .ph-dot {
+  width: 16px; height: 16px; margin-top: 2px; flex: none; border-radius: 50%;
+  border: 2px solid var(--border-strong); background: var(--surface);
+  display: grid; place-items: center; font-size: 9px; color: #fff;
+}
+.phase.done .ph-dot { background: var(--success); border-color: var(--success); }
+.phase.active .ph-dot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.phase.failed .ph-dot { background: var(--danger); border-color: var(--danger); }
+.phase.done .ph-name { color: var(--text-muted); }
+.phase.active .ph-name { color: var(--text); font-weight: 600; }
+.phase.pending .ph-name { color: var(--text-disabled); }
+.phase .ph-time { margin-left: auto; font-size: 12px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
+
+/* Polled API state that the CLI never reports. Deliberately not styled as log output. */
+.post-panel {
+  margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border);
+  transition: opacity .2s;
+}
+.post-panel.dimmed { opacity: .45; }
+.post-panel h4 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.post-panel > p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--text-subtle); }
+.post-panel .post-src {
+  margin: 10px 0 0; font-size: 11.5px; color: var(--text-subtle);
+  font-family: "Red Hat Mono", ui-monospace, Menlo, monospace;
+}
+.conds { list-style: none; margin: 0; padding: 0; }
+.cond { display: flex; gap: 10px; padding: 6px 0; }
+.cond .cond-dot {
+  flex: none; width: 15px; height: 15px; margin-top: 2px; border-radius: 50%;
+  border: 2px solid var(--border); display: flex; align-items: center;
+  justify-content: center; font-size: 9px; color: #fff;
+}
+.cond.ok .cond-dot { background: var(--success); border-color: var(--success); }
+.cond.busy .cond-dot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cond .cond-body { min-width: 0; }
+.cond .cond-name { font-size: 13px; }
+.cond .cond-note { display: block; font-size: 12px; color: var(--text-subtle); line-height: 1.45; }
+.cond .cond-note + .cond-note { margin-top: 4px; }
+.cond .cond-act { display: block; margin-top: 9px; }
+.cond .cond-hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--text-subtle); }
+.btn-sm { height: 28px; padding: 0 12px; font-size: 13px; }
+
+.log-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.log-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border: 1px solid var(--term-border); border-radius: 4px; background: transparent;
+  color: var(--term-dim); font-size: 11.5px; cursor: pointer;
+  font-family: "Red Hat Mono", ui-monospace, Menlo, monospace;
+}
+.log-btn:hover { color: var(--term-fg); border-color: #4a5159; }
+.log-btn.on { color: #3fb950; border-color: #2d5f36; }
+.log-pane {
+  max-height: 380px; min-height: 220px; overflow: auto; padding: 12px 16px;
+  background: var(--term-bg); color: var(--term-fg);
+  font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px; line-height: 1.65;
+}
+.log-line { display: flex; gap: 10px; white-space: pre-wrap; word-break: break-word; }
+.log-line .lt { color: #6e7681; flex: none; }
+.log-line .ll { flex: none; width: 42px; }
+.log-line.info .ll { color: #58a6ff; }
+.log-line.warn .ll { color: #d29922; }
+.log-line.error .ll { color: #f85149; }
+.log-line.ok .ll { color: #3fb950; }
+.log-line.cmd { color: #f2f2f2; }
+.log-line.cmd .lt, .log-line.cmd .ll { display: none; }
+.log-line.warn .lm { color: #e3b341; }
+.log-line.error .lm { color: #ff7b72; }
+.log-line.ok .lm { color: #7ee787; }
+.log-line.plain .lm { color: #7ee787; font-weight: 500; }
+.log-cursor { display: inline-block; width: 7px; height: 14px; background: #3fb950; vertical-align: -2px; animation: blink 1.1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (max-width: 900px) {
+  .job-wrap { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
+  .detail-head { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ---------- modal + wizard ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
+  padding: 24px; background: rgba(3,3,3,.55);
+}
+.dialog {
+  display: flex; flex-direction: column; width: min(1080px, 100%); max-height: min(720px, 100%);
+  background: var(--surface); border-radius: var(--radius); box-shadow: 0 10px 40px rgba(0,0,0,.4); overflow: hidden;
+}
+.dialog-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid var(--border); }
+.dialog-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+.dialog-head p { margin: 4px 0 0; color: var(--text-muted); }
+.dialog-close { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; }
+.dialog-close:hover { background: var(--row-hover); color: var(--text); }
+.dialog-body { display: grid; grid-template-columns: 210px minmax(0, 1fr) 300px; flex: 1 1 auto; min-height: 0; }
+.wiz-steps { list-style: none; margin: 0; padding: 16px 0; border-inline-end: 1px solid var(--border); background: var(--surface-sunken); overflow-y: auto; }
+.wiz-steps li { position: relative; }
+.wiz-steps button {
+  display: flex; gap: 10px; width: 100%; padding: 10px 16px 10px 20px;
+  border: 0; background: transparent; color: var(--text-muted); font-size: 14px; text-align: left; cursor: pointer;
+}
+.wiz-steps button:hover:not([disabled]) { background: var(--row-hover); color: var(--text); }
+.wiz-steps button[disabled] { color: var(--text-disabled); cursor: not-allowed; }
+.wiz-steps li.active button { color: var(--text); font-weight: 500; background: var(--surface); }
+.wiz-steps li.active button::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--brand-red); }
+.wiz-steps .stepno { font-variant-numeric: tabular-nums; color: var(--text-subtle); }
+.wiz-body { padding: 22px 26px; overflow-y: auto; min-width: 0; }
+.wiz-body h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 17px; font-weight: 500; }
+.wiz-body > p.lede { margin: 0 0 18px; color: var(--text-muted); max-width: 62ch; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; max-width: 460px; }
+.field label { font-weight: 500; }
+.field .hint { color: var(--text-subtle); font-size: 13px; }
+.field input, .field select {
+  height: 36px; padding: 0 10px; font: inherit; color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
+}
+.field input:focus, .field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 1px var(--accent); }
+.field.invalid input { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.field-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.field-row .field { flex: 1 1 200px; margin-bottom: 16px; }
+
+.radio-card {
+  display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-bottom: 10px; padding: 14px 16px;
+  border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); cursor: pointer; text-align: left;
+}
+.radio-card:hover { border-color: var(--accent); }
+.radio-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.radio-card.blocked { opacity: .55; }
+.radio-card[disabled] { cursor: not-allowed; }
+.radio-card[disabled]:hover { border-color: var(--border); }
+.radio-card .rc-name .chip { font-weight: 400; margin-left: 4px; }
+.static-field {
+  padding: 6px 0; font-size: 14px; color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+h4.sub-h {
+  margin: 20px 0 10px; font-size: 14px; font-weight: 600;
+  padding-top: 14px; border-top: 1px solid var(--border);
+}
+.radio-card .rc-main { min-width: 0; flex: 1 1 auto; }
+.radio-card .rc-name { font-weight: 500; }
+.radio-card .rc-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+
+.review-grid { display: grid; grid-template-columns: minmax(150px, 32%) minmax(0, 1fr); gap: 9px 20px; margin-bottom: 20px; }
+.review-grid dt { font-weight: 700; }
+.review-grid dd { margin: 0; min-width: 0; word-break: break-word; }
+/* Terminal block: dark in both themes so it reads as a console, not a card. */
+.terminal { border: 1px solid var(--term-border); border-radius: 6px; overflow: hidden; background: var(--term-bg); }
+.terminal-bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 12px; border-bottom: 1px solid var(--term-border); background: rgba(255,255,255,.04);
+}
+.terminal-bar .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.terminal-bar .dot.r { background: #ff5f57; }
+.terminal-bar .dot.y { background: #febc2e; }
+.terminal-bar .dot.g { background: #28c840; }
+.terminal-bar .tt {
+  margin-left: 6px; font-size: 11.5px; letter-spacing: .2px; color: var(--term-dim);
+  font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.code-block {
+  margin: 0; padding: 14px 16px; overflow-x: auto;
+  background: var(--term-bg); color: var(--term-fg);
+  font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px; line-height: 1.75; white-space: pre;
+}
+.code-block .prompt { color: #3fb950; user-select: none; }
+.code-block .flag { color: #79c0ff; }
+.code-block .cont { color: var(--term-dim); }
+
+.preflight { padding: 20px 20px; border-inline-start: 1px solid var(--border); background: var(--surface-sunken); overflow-y: auto; }
+.preflight h4 { margin: 0 0 3px; font-family: var(--font-display); font-size: 14px; font-weight: 700; }
+.preflight > p { margin: 0 0 14px; color: var(--text-subtle); font-size: 12.5px; }
+.check { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+.check:first-of-type { border-top: 0; }
+.check .ck-icon { font-size: 15px; margin-top: 1px; }
+.check .ck-body { min-width: 0; }
+.check .ck-title { font-weight: 500; }
+.check .ck-detail { color: var(--text-subtle); font-size: 12.5px; word-break: break-word; }
+.check.pass .ck-icon { color: var(--success); }
+.check.fail .ck-icon { color: var(--danger); }
+.check.warn .ck-icon { color: var(--warning); }
+.check.pending .ck-icon { color: var(--text-disabled); }
+.check.pending .ck-title { color: var(--text-muted); }
+.preflight .endpoint { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-subtle); word-break: break-all; font-family: "Red Hat Mono", ui-monospace, Menlo, monospace; }
+
+.dialog-foot { display: flex; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); }
+.dialog-foot .spacer { flex: 1 1 auto; }
+
+@media (max-width: 900px) {
+  .dialog-body { grid-template-columns: 1fr; }
+  .wiz-steps { display: flex; gap: 4px; padding: 10px; border-inline-end: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .wiz-steps button { white-space: nowrap; padding: 8px 12px; }
+  .wiz-steps li.active button::before { display: none; }
+  .preflight { border-inline-start: 0; border-top: 1px solid var(--border); }
+  .hosting-bar, .alert { padding-left: 16px; padding-right: 16px; }
+  .alert { margin-left: 16px; margin-right: 16px; }
+}
+
+/* feedback tab + assistant */
+.feedback {
+  position: fixed; right: 0; top: 55%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 7px; border: 0; border-radius: 8px 0 0 8px;
+  background: #a30000; color: #fff; font-size: 13px; cursor: pointer; z-index: 55;
+  writing-mode: vertical-rl;
+}
+.feedback:hover { background: #8a0000; }
+.assistant {
+  position: fixed; right: 18px; bottom: 18px; z-index: 55;
+  display: grid; place-items: center; width: 52px; height: 52px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); box-shadow: var(--shadow-menu); cursor: pointer;
+}
+.assistant:hover { border-color: var(--border-strong); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 8px);
+  padding: 10px 18px; border-radius: 6px; background: #151515; color: #fff; font-size: 14px;
+  box-shadow: var(--shadow-menu); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 70;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 1100px) {
+  .labels { max-width: 200px; }
+}
+@media (max-width: 900px) {
+  .shell { padding: 8px; }
+  .sidenav {
+    position: fixed; top: 61px; left: 0; bottom: 0; z-index: 58;
+    width: 280px; height: auto; border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .page-head, .toolbar, .subbar, .chipbar, .table-foot, .stack-card { padding-left: 16px; padding-right: 16px; }
+  .search-box { width: 100%; }
+  .search-group { flex: 1 1 220px; }
+  .stack-grid { grid-template-columns: 1fr; gap: 2px 0; }
+  .stack-grid dt { margin-top: 10px; }
+  .stack-grid dt:first-of-type { margin-top: 0; }
+  .feedback { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ masthead ============ -->
+<header class="masthead">
+  <button class="mh-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="true">
+    <svg class="icon" viewBox="0 0 448 512"><path d="M16 132h416c8.8 0 16-7.2 16-16V76c0-8.8-7.2-16-16-16H16C7.2 60 0 67.2 0 76v40c0 8.8 7.2 16 16 16zm0 160h416c8.8 0 16-7.2 16-16v-40c0-8.8-7.2-16-16-16H16c-8.8 0-16 7.2-16 16v40c0 8.8 7.2 16 16 16zm0 160h416c8.8 0 16-7.2 16-16v-40c0-8.8-7.2-16-16-16H16c-8.8 0-16 7.2-16 16v40c0 8.8 7.2 16 16 16z"/></svg>
+  </button>
+
+  <div class="brand">
+    <svg viewBox="0 0 100 52" width="46" height="24" role="img" aria-label="Red Hat">
+      <path fill="#ee0000" d="M27 22c0-10.5 8.6-15 22.5-15C64 7 73 12.6 73 23.4c0 2-.3 3.9-.9 5.6H27.6c-.4-2.2-.6-4.4-.6-7z"/>
+      <path fill="#ee0000" d="M8 30.5c-1.3 3.6-1 5.6.6 7.6C12.3 42.8 26.6 48 46.6 48c23.9 0 41.4-7.3 41.4-16.2 0-1.4-.3-2.8-.9-4.3l-2-7.9c-.4 4.9-1.4 7-6.6 9.6C73.4 32 62 34.6 50.1 34.6c-13.9 0-24.6-2-30.6-5-2.6-1.3-4-2.8-4-4.6 0-.8.2-1.6.6-2.5L8 30.5z"/>
+      <path fill="#151515" d="M79.1 29.2c.6 1.5.9 2.9.9 4.3C80 42.4 62.5 49.7 38.6 49.7c-20 0-34.3-5.2-38-9.9l3 7.4C4.9 52 15.3 55.6 38.6 55.6c23.9 0 44-6.4 44-16.4 0-.8-.1-1.6-.3-2.4l-3.2-7.6z" opacity="0"/>
+    </svg>
+    <span class="brand-word"><b>Red Hat</b><span>OpenShift</span></span>
+  </div>
+
+  <div class="mh-right">
+    <button class="mh-btn" aria-label="Application launcher">
+      <svg class="icon" viewBox="0 0 512 512"><path d="M149.3 56v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zM149.3 236v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zM149.3 416v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24z"/></svg>
+    </button>
+    <button class="mh-btn" aria-label="Notifications: 2 unread">
+      <svg class="icon" viewBox="0 0 448 512"><path d="M224 512c35.3 0 64-28.7 64-64H160c0 35.3 28.7 64 64 64zm215.4-149.7c-19.3-20.8-55.5-52-55.5-154.3 0-77.7-54.5-139.9-127.9-155.2V32c0-17.7-14.3-32-32-32s-32 14.3-32 32v20.8C118.6 68.1 64.1 130.3 64.1 208c0 102.3-36.2 133.5-55.5 154.3-6 6.5-8.7 14.2-8.6 21.7.1 16.4 13 32 32.1 32h383.8c19.1 0 32-15.6 32.1-32 .1-7.5-2.6-15.2-8.6-21.7z"/></svg>
+      <span class="count num">2</span>
+    </button>
+    <button class="mh-btn" aria-label="Create resource">
+      <svg class="icon" viewBox="0 0 512 512"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm144 276c0 6.6-5.4 12-12 12h-92v92c0 6.6-5.4 12-12 12h-56c-6.6 0-12-5.4-12-12v-92h-92c-6.6 0-12-5.4-12-12v-56c0-6.6 5.4-12 12-12h92v-92c0-6.6 5.4-12 12-12h56c6.6 0 12 5.4 12 12v92h92c6.6 0 12 5.4 12 12v56z"/></svg>
+    </button>
+    <button class="mh-btn" aria-label="Help">
+      <svg class="icon" viewBox="0 0 512 512"><path d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z"/></svg>
+    </button>
+    <div class="menu-anchor">
+      <button class="mh-btn mh-user" data-menu="userMenu" aria-haspopup="true" aria-expanded="false">
+        kube:admin
+        <svg class="icon" viewBox="0 0 320 512" style="font-size:11px"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+      </button>
+      <div class="menu right" id="userMenu" hidden>
+        <div class="menu-head">kube:admin</div>
+        <button type="button" data-toast="User preferences is a mock in this POC.">User preferences</button>
+        <button type="button" data-toast="Copy login command is a mock in this POC.">Copy login command</button>
+        <div class="sep"></div>
+        <button type="button" id="themeToggle">Switch to dark theme</button>
+        <div class="sep"></div>
+        <button type="button" data-toast="Log out is a mock in this POC.">Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ shell ============ -->
+<div class="shell">
+
+  <!-- ---------- side nav ---------- -->
+  <nav class="sidenav panel" id="sidenav" aria-label="Fleet management navigation">
+    <div class="menu-anchor">
+      <button class="perspective" data-menu="perspectiveMenu" aria-haspopup="true" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 512 512" style="color:var(--text-muted)"><path d="M149.3 56v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24V56c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zM149.3 236v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zM149.3 416v40c0 13.3-10.7 24-24 24H85.3c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24zm181.3 0v40c0 13.3-10.7 24-24 24h-40c-13.3 0-24-10.7-24-24v-40c0-13.3 10.7-24 24-24h40c13.3 0 24 10.7 24 24z"/></svg>
+        Fleet management
+        <svg class="icon caret" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+      </button>
+      <div class="menu" id="perspectiveMenu" hidden style="min-width:238px">
+        <button type="button" data-toast="Administrator perspective is not part of this POC.">Administrator</button>
+        <button type="button" data-toast="Developer perspective is not part of this POC.">Developer</button>
+        <button type="button" data-toast="You are already in Fleet management.">Fleet management</button>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li class="nav-item">
+        <button class="nav-group-btn" aria-expanded="false" data-nav-group="homeGroup">
+          Home
+          <svg class="icon caret" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+        </button>
+        <ul class="nav-sub" id="homeGroup" hidden>
+          <li class="nav-item"><a class="nav-link" href="#" data-toast="Overview is a mock in this POC.">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-toast="Welcome is a mock in this POC.">Welcome</a></li>
+        </ul>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#" data-toast="Search is a mock in this POC.">Search</a></li>
+      <li class="nav-item">
+        <button class="nav-group-btn" aria-expanded="true" data-nav-group="infraGroup">
+          Infrastructure
+          <svg class="icon caret" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+        </button>
+        <div class="nav-sub-wrap">
+          <ul class="nav-sub" id="infraGroup">
+            <li class="nav-item is-current"><a class="nav-link" href="#" aria-current="page">Clusters</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-toast="Automation is a mock in this POC.">Automation</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-toast="Host inventory is a mock in this POC.">Host inventory</a></li>
+          </ul>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#" data-toast="Applications is a mock in this POC.">Applications</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" data-toast="Governance is a mock in this POC.">Governance</a></li>
+      <li class="nav-item"><a class="nav-link" href="#" data-toast="Credentials is a mock in this POC.">Credentials</a></li>
+    </ul>
+
+    <div class="nav-foot">
+      <svg viewBox="0 0 100 52" width="36" height="19" aria-hidden="true" style="opacity:.75">
+        <path fill="#ee0000" d="M27 22c0-10.5 8.6-15 22.5-15C64 7 73 12.6 73 23.4c0 2-.3 3.9-.9 5.6H27.6c-.4-2.2-.6-4.4-.6-7z"/>
+        <path fill="#ee0000" d="M8 30.5c-1.3 3.6-1 5.6.6 7.6C12.3 42.8 26.6 48 46.6 48c23.9 0 41.4-7.3 41.4-16.2 0-1.4-.3-2.8-.9-4.3l-2-7.9c-.4 4.9-1.4 7-6.6 9.6C73.4 32 62 34.6 50.1 34.6c-13.9 0-24.6-2-30.6-5-2.6-1.3-4-2.8-4-4.6 0-.8.2-1.6.6-2.5L8 30.5z"/>
+      </svg>
+    </div>
+  </nav>
+
+  <!-- ---------- content ---------- -->
+  <main class="content panel">
+    <div class="banner">
+      <span>You are logged in as a temporary administrative user. Update the <a href="#" data-toast="OAuth configuration is a mock in this POC.">cluster OAuth configuration</a> to allow others to log in.</span>
+    </div>
+
+    <div class="page-head">
+      <div class="page-title-row">
+        <h1 class="page-title">Clusters</h1>
+        <button class="title-help" aria-label="About clusters" data-toast="Manage the clusters your hub controls — create, import, upgrade, or detach them.">
+          <svg class="icon" viewBox="0 0 512 512"><path d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 448c-110.532 0-200-89.431-200-200 0-110.495 89.472-200 200-200 110.491 0 200 89.471 200 200 0 110.53-89.431 200-200 200zm107.244-255.2c0 67.052-72.421 68.084-72.421 92.863V300c0 6.627-5.373 12-12 12h-45.647c-6.627 0-12-5.373-12-12v-8.659c0-35.745 27.1-50.034 47.579-61.516 17.561-9.845 28.324-16.541 28.324-29.579 0-17.246-21.999-28.693-39.784-28.693-23.189 0-33.894 10.977-48.942 29.969-4.057 5.12-11.46 6.071-16.666 2.124l-27.824-21.098c-5.107-3.872-6.251-11.066-2.644-16.363C184.846 131.491 214.94 112 261.794 112c49.071 0 101.45 38.304 101.45 88.8zM298 368c0 23.159-18.841 42-42 42s-42-18.841-42-42 18.841-42 42-42 42 18.841 42 42z"/></svg>
+        </button>
+        <div class="head-actions">
+          <a href="#" data-toast="The Multicluster Hub onboarding modal is a mock in this POC.">Get started with Multicluster Hub</a>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Cluster management">
+        <button class="tab" role="tab" aria-selected="true" data-tab="cluster-list">Cluster list</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="cluster-sets">Cluster sets</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="cluster-pools">Cluster pools</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="discovered">Discovered clusters</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="placements">Placements</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="gitops">GitOps</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="hcp">Hosted control planes</button>
+      </div>
+    </div>
+
+    <!-- ===== Cluster list tab ===== -->
+    <section id="panel-cluster-list" role="tabpanel">
+      <div class="toolbar">
+        <div class="split-check">
+          <label title="Select all clusters">
+            <input type="checkbox" id="selectAll" aria-label="Select all clusters">
+          </label>
+          <div class="menu-anchor">
+            <button class="split-caret" data-menu="selectMenu" aria-haspopup="true" aria-expanded="false" aria-label="Selection options">
+              <svg class="icon" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+            </button>
+            <div class="menu" id="selectMenu" hidden>
+              <button type="button" data-select="none">Select none (0 items)</button>
+              <button type="button" data-select="page">Select page</button>
+              <button type="button" data-select="all">Select all</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="search-group">
+          <div class="search-box">
+            <svg class="icon" viewBox="0 0 512 512"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg>
+            <input type="text" id="searchInput" placeholder="Search" aria-label="Search clusters">
+          </div>
+        </div>
+
+        <div class="menu-anchor">
+          <button class="btn btn-outline" data-menu="filterMenu" aria-haspopup="true" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 512 512"><path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z"/></svg>
+            Filter
+            <svg class="icon" viewBox="0 0 320 512" style="font-size:11px"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+          </button>
+          <div class="menu" id="filterMenu" hidden>
+            <div class="menu-head">Status</div>
+            <label><input type="checkbox" data-filter="status" value="Ready"> Ready</label>
+            <label><input type="checkbox" data-filter="status" value="Importing"> Importing</label>
+            <label><input type="checkbox" data-filter="status" value="Degraded"> Degraded</label>
+            <label><input type="checkbox" data-filter="status" value="Offline"> Offline</label>
+            <div class="sep"></div>
+            <div class="menu-head">Control plane type</div>
+            <label><input type="checkbox" data-filter="controlPlane" value="Hub"> Hub</label>
+            <label><input type="checkbox" data-filter="controlPlane" value="Standalone"> Standalone</label>
+            <label><input type="checkbox" data-filter="controlPlane" value="Hosted"> Hosted</label>
+            <div class="sep"></div>
+            <div class="menu-head">Infrastructure</div>
+            <label><input type="checkbox" data-filter="infra" value="Amazon Web Services"> Amazon Web Services</label>
+            <label><input type="checkbox" data-filter="infra" value="Bare metal"> Bare metal</label>
+            <label><input type="checkbox" data-filter="infra" value="OpenShift Virtualization"> OpenShift Virtualization</label>
+          </div>
+        </div>
+
+        <div class="menu-anchor">
+          <button class="btn btn-outline" data-menu="labelMenu" aria-haspopup="true" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 512 512"><path d="M0 252.118V48C0 21.49 21.49 0 48 0h204.118a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882L293.823 497.941c-18.745 18.745-49.137 18.745-67.882 0L14.059 286.059A48 48 0 0 1 0 252.118zM112 64c-26.51 0-48 21.49-48 48s21.49 48 48 48 48-21.49 48-48-21.49-48-48-48z"/></svg>
+            Labels
+            <svg class="icon" viewBox="0 0 320 512" style="font-size:11px"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+          </button>
+          <div class="menu" id="labelMenu" hidden>
+            <div class="menu-head">Cluster labels</div>
+            <label><input type="checkbox" data-filter="label" value="cloud=Amazon"> cloud=Amazon</label>
+            <label><input type="checkbox" data-filter="label" value="cloud=BareMetal"> cloud=BareMetal</label>
+            <label><input type="checkbox" data-filter="label" value="env=prod"> env=prod</label>
+            <label><input type="checkbox" data-filter="label" value="env=dev"> env=dev</label>
+            <label><input type="checkbox" data-filter="label" value="local-cluster=true"> local-cluster=true</label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" data-toast="Create cluster wizard is not wired up in this POC.">Create cluster</button>
+        <button class="btn btn-secondary" data-toast="Import cluster wizard is not wired up in this POC.">Import cluster</button>
+
+        <div class="menu-anchor">
+          <button class="btn btn-outline" id="actionsBtn" data-menu="actionsMenu" aria-haspopup="true" aria-expanded="false" disabled>
+            Actions
+            <svg class="icon" viewBox="0 0 320 512" style="font-size:11px"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+          </button>
+          <div class="menu right" id="actionsMenu" hidden>
+            <button type="button" data-bulk="Upgrade clusters">Upgrade clusters</button>
+            <button type="button" data-bulk="Select channels">Select channels</button>
+            <div class="sep"></div>
+            <button type="button" data-bulk="Update automation template">Update automation template</button>
+            <button type="button" data-bulk="Remove automation templates">Remove automation templates</button>
+            <div class="sep"></div>
+            <button type="button" data-bulk="Hibernate clusters">Hibernate clusters</button>
+            <button type="button" data-bulk="Resume clusters">Resume clusters</button>
+            <div class="sep"></div>
+            <button type="button" data-bulk="Detach clusters">Detach clusters</button>
+            <button type="button" data-bulk="Destroy clusters">Destroy clusters</button>
+          </div>
+        </div>
+
+        <button class="btn btn-plain" id="viewToggle" aria-label="Switch to table view" title="Switch between card and table layout">
+          <svg class="icon" viewBox="0 0 512 512"><path d="M464 32H48C21.49 32 0 53.49 0 80v352c0 26.51 21.49 48 48 48h416c26.51 0 48-21.49 48-48V80c0-26.51-21.49-48-48-48zM224 416H64V304h160v112zm0-160H64V144h160v112zm224 160H288V304h160v112zm0-160H288V144h160v112z"/></svg>
+        </button>
+      </div>
+
+      <div class="chipbar" id="chipbar"></div>
+
+      <div class="subbar">
+        <button class="btn btn-plain" aria-label="Export clusters" data-toast="Export to CSV is a mock in this POC.">
+          <svg class="icon" viewBox="0 0 512 512"><path d="M216 0h80c13.3 0 24 10.7 24 24v168h87.7c17.8 0 26.7 21.5 14.1 34.1L269.7 378.3c-7.5 7.5-19.8 7.5-27.3 0L90.1 226.1c-12.6-12.6-3.7-34.1 14.1-34.1H192V24c0-13.3 10.7-24 24-24zm296 376v112c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V376c0-13.3 10.7-24 24-24h146.7l49 49c20.1 20.1 52.5 20.1 72.6 0l49-49H488c13.3 0 24 10.7 24 24z"/></svg>
+        </button>
+        <div class="pager">
+          <span class="count num" id="topRange">1 - 1 of 1</span>
+          <div class="menu-anchor">
+            <button class="pager-btn" data-menu="perPageMenu" aria-haspopup="true" aria-expanded="false" aria-label="Items per page">
+              <svg class="icon" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+            </button>
+            <div class="menu right" id="perPageMenu" hidden style="min-width:160px">
+              <button type="button" data-perpage="5">5 per page</button>
+              <button type="button" data-perpage="10">10 per page</button>
+              <button type="button" data-perpage="20">20 per page</button>
+            </div>
+          </div>
+          <button class="pager-btn" id="topPrev" aria-label="Previous page" disabled>
+            <svg class="icon" viewBox="0 0 256 512"><path d="M31.7 239l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9L127.9 256l96.4 96.4c9.4 9.4 9.4 24.6 0 33.9L201.7 409c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.4-9.5-24.6-.1-34z"/></svg>
+          </button>
+          <button class="pager-btn" id="topNext" aria-label="Next page" disabled>
+            <svg class="icon" viewBox="0 0 256 512"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableView">
+        <table class="clusters" aria-label="Clusters table">
+          <thead>
+            <tr>
+              <th class="col-check"><span class="sr">Row select</span></th>
+              <th class="sortable is-sorted" data-sort="name">Name <span class="sort-ind">▲</span></th>
+              <th class="sortable" data-sort="namespace">Namespace <span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="status">Status <span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="infra">Infrastructure <span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="controlPlane">Control plane type <span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="distribution">Distribution version <span class="sort-ind">⇅</span></th>
+              <th class="sortable" data-sort="clusterSet">Cluster set <span class="sort-ind">⇅</span></th>
+              <th>Labels</th>
+              <th class="sortable" data-sort="nodeTotal">Nodes <span class="sort-ind">⇅</span></th>
+              <th>Add-ons</th>
+              <th class="col-kebab"><span class="sr">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="stack-list" id="stackView" hidden></div>
+
+      <div class="empty" id="emptyState" hidden>
+        <h3>No clusters match your filters</h3>
+        <p>Clear the search text or filter chips above to see the rest of the fleet.</p>
+        <button class="btn btn-secondary" id="clearFiltersBtn" style="display:inline-flex">Clear all filters</button>
+      </div>
+
+      <div class="table-foot">
+        <div class="foot-pager">
+          <span class="num" id="footRange">1 - 1 of 1 items</span>
+          <div class="menu-anchor">
+            <button class="pager-btn" data-menu="footPerPageMenu" aria-haspopup="true" aria-expanded="false" aria-label="Items per page">
+              <svg class="icon" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>
+            </button>
+            <div class="menu right" id="footPerPageMenu" hidden style="min-width:160px; top:auto; bottom:calc(100% + 4px)">
+              <button type="button" data-perpage="5">5 per page</button>
+              <button type="button" data-perpage="10">10 per page</button>
+              <button type="button" data-perpage="20">20 per page</button>
+            </div>
+          </div>
+          <button class="pager-btn" id="footFirst" aria-label="First page" disabled>
+            <svg class="icon" viewBox="0 0 448 512"><path d="M223.7 239l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9L319.9 256l96.4 96.4c9.4 9.4 9.4 24.6 0 33.9L393.7 409c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.4-9.5-24.6-.1-34zm-192 34l136 136c9.4 9.4 24.6 9.4 33.9 0l22.6-22.6c9.4-9.4 9.4-24.6 0-33.9L127.9 256l96.4-96.4c9.4-9.4 9.4-24.6 0-33.9L201.7 103c-9.4-9.4-24.6-9.4-33.9 0l-136 136c-9.5 9.4-9.5 24.6-.1 34z"/></svg>
+          </button>
+          <button class="pager-btn" id="footPrev" aria-label="Previous page" disabled>
+            <svg class="icon" viewBox="0 0 256 512"><path d="M31.7 239l136-136c9.4-9.4 24.6-9.4 33.9 0l22.6 22.6c9.4 9.4 9.4 24.6 0 33.9L127.9 256l96.4 96.4c9.4 9.4 9.4 24.6 0 33.9L201.7 409c-9.4 9.4-24.6 9.4-33.9 0l-136-136c-9.5-9.4-9.5-24.6-.1-34z"/></svg>
+          </button>
+          <input class="page-input num" id="pageInput" value="1" aria-label="Current page" inputmode="numeric">
+          <span>of <span class="num" id="pageTotal">1</span> page</span>
+          <button class="pager-btn" id="footNext" aria-label="Next page" disabled>
+            <svg class="icon" viewBox="0 0 256 512"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34z"/></svg>
+          </button>
+          <button class="pager-btn" id="footLast" aria-label="Last page" disabled>
+            <svg class="icon" viewBox="0 0 448 512"><path d="M224.3 273l-136 136c-9.4 9.4-24.6 9.4-33.9 0l-22.6-22.6c-9.4-9.4-9.4-24.6 0-33.9l96.4-96.4-96.4-96.4c-9.4-9.4-9.4-24.6 0-33.9L54.3 103c9.4-9.4 24.6-9.4 33.9 0l136 136c9.5 9.4 9.5 24.6.1 34zm192-34l-136-136c-9.4-9.4-24.6-9.4-33.9 0l-22.6 22.6c-9.4 9.4-9.4 24.6 0 33.9l96.4 96.4-96.4 96.4c-9.4 9.4-9.4 24.6 0 33.9l22.6 22.6c9.4 9.4 24.6 9.4 33.9 0l136-136c9.4-9.4 9.4-24.6 0-33.9z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== other tabs ===== -->
+    <section id="panel-cluster-sets" role="tabpanel" hidden>
+      <div class="empty">
+        <h3>Cluster sets</h3>
+        <p>A cluster set groups managed clusters so you can assign access and placements to the group instead of one cluster at a time.</p>
+        <button class="btn btn-primary" style="display:inline-flex" data-toast="Create cluster set is not wired up in this POC.">Create cluster set</button>
+      </div>
+    </section>
+    <section id="panel-cluster-pools" role="tabpanel" hidden>
+      <div class="empty">
+        <h3>No cluster pools yet</h3>
+        <p>Cluster pools keep OpenShift clusters hibernating and ready to claim, so a developer gets a running cluster in minutes.</p>
+        <button class="btn btn-primary" style="display:inline-flex" data-toast="Create cluster pool is not wired up in this POC.">Create cluster pool</button>
+      </div>
+    </section>
+    <section id="panel-discovered" role="tabpanel" hidden>
+      <div class="empty">
+        <h3>Discovered clusters</h3>
+        <p>Connect an OpenShift Cluster Manager credential and clusters in your Red Hat account appear here, ready to import.</p>
+        <button class="btn btn-secondary" style="display:inline-flex" data-toast="Add credential is not wired up in this POC.">Add credential</button>
+      </div>
+    </section>
+    <section id="panel-placements" role="tabpanel" hidden>
+      <div class="empty">
+        <h3>Placements</h3>
+        <p>Placements select clusters from a cluster set by label, claim, or capacity, and drive where applications and policies land.</p>
+      </div>
+    </section>
+    <section id="panel-gitops" role="tabpanel" hidden>
+      <div class="empty">
+        <h3>GitOps cluster sets</h3>
+        <p>Register placements with an Argo CD instance so GitOps pipelines can deploy to the clusters a placement selects.</p>
+      </div>
+    </section>
+
+    <!-- ===== Hosted control planes (HCP proxy from hub) ===== -->
+    <section id="panel-hcp" role="tabpanel" hidden>
+      <div class="hosting-bar">
+        <label class="hb-label" for="hostingSelect">Hosting cluster</label>
+        <select class="hosting-select" id="hostingSelect"></select>
+        <div class="hb-facts" id="hostingFacts"></div>
+        <div class="toolbar-spacer"></div>
+        <button class="btn btn-primary" id="openWizard">Create hosted cluster</button>
+      </div>
+      <div id="hcpContent"></div>
+    </section>
+  </main>
+</div>
+
+<button class="feedback" data-toast="Feedback form is a mock in this POC.">Feedback</button>
+<button class="assistant" aria-label="OpenShift Lightspeed" data-toast="Lightspeed assistant is a mock in this POC.">
+  <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
+    <path d="M6 24h18" stroke="#ee0000" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M10 15h10M10 33h10" stroke="#ee0000" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".55"/>
+    <path d="M30 12l12 12-12 12" stroke="#151515" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" class="assistant-arrow"/>
+  </svg>
+</button>
+
+<div class="overlay" id="wizardOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wizTitle" tabindex="-1" id="wizardDialog">
+    <div class="dialog-head">
+      <div>
+        <h2 id="wizTitle">Create hosted cluster</h2>
+        <p>Creates a HostedCluster on a hosting cluster through the hub, using the <code>hostedclusters.hcp.ocm.io</code> proxy.</p>
+      </div>
+      <button class="dialog-close" id="wizClose" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="wiz-steps" id="wizSteps"></ol>
+      <div class="wiz-body" id="wizBody"></div>
+      <aside class="preflight" id="wizPreflight" aria-live="polite"></aside>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-outline" id="wizBack">Back</button>
+      <button class="btn btn-primary" id="wizNext">Next</button>
+      <div class="spacer"></div>
+      <button class="btn" id="wizCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lifecycle wizard: upgrade, backup/restore and destroy share this shell -->
+<div class="overlay" id="lcOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lcTitle" tabindex="-1" id="lcDialog">
+    <div class="dialog-head">
+      <div>
+        <h2 id="lcTitle">Lifecycle</h2>
+        <p id="lcSub"></p>
+      </div>
+      <button class="dialog-close" id="lcClose" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="wiz-steps" id="lcSteps"></ol>
+      <div class="wiz-body" id="lcMain"></div>
+      <aside class="preflight" id="lcRail" aria-live="polite"></aside>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn btn-outline" id="lcBack">Back</button>
+      <button class="btn btn-primary" id="lcNext">Next</button>
+      <div class="spacer"></div>
+      <button class="btn" id="lcCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- data ----------------
+     CLUSTERS drives the list. It holds just the hub (local-cluster) so the page
+     matches a fresh MCE install. To demo a larger fleet, append MORE_CLUSTERS:
+         CLUSTERS = CLUSTERS.concat(MORE_CLUSTERS);
+  */
+  var CLUSTERS = [
+    {
+      name: 'local-cluster', namespace: 'local-cluster',
+      status: 'Ready', statusKind: 'ready',
+      infra: 'Amazon Web Services', infraMark: 'aws',
+      controlPlane: 'Hub',
+      distribution: 'OpenShift 5.0.3', updateAvailable: true,
+      clusterSet: 'default',
+      labels: ['openshiftVersion-major=5', 'openshiftVersion-major-minor=5.0', 'velero.io/exclude-from-backup=true',
+               'cloud=Amazon', 'vendor=OpenShift', 'local-cluster=true', 'name=local-cluster', 'env=prod',
+               'region=us-east-1', 'clusterID=8f2c1a', 'feature.open-cluster-management.io/addon-work-manager=available',
+               'openshiftVersion=5.0.3', 'installer.name=multiclusterhub', 'installer.namespace=ocm',
+               'cluster.open-cluster-management.io/clusterset=default', 'topology=ha', 'managed-by=acm',
+               'hypershift.open-cluster-management.io/hosting=true', 'addons.open-cluster-management.io/hypershift-addon=true'],
+      nodes: { ready: 3, warning: 0, danger: 0 },
+      addons: { ok: 9, degraded: 0, progressing: 0 },
+      created: '21 Oct 2026, 14:02 UTC'
+    }
+  ];
+
+  var MORE_CLUSTERS = [
+    {
+      name: 'hcp-east-01', namespace: 'clusters', hostedOn: 'hcp-host-aws-01',
+      status: 'Ready', statusKind: 'ready',
+      infra: 'Amazon Web Services', infraMark: 'aws',
+      controlPlane: 'Hosted',
+      distribution: 'OpenShift 4.19.12', updateAvailable: false,
+      clusterSet: 'production',
+      labels: ['cloud=Amazon', 'vendor=OpenShift', 'env=prod', 'region=us-east-1',
+               'hypershift.open-cluster-management.io/hosted-cluster=true', 'name=hcp-east-01',
+               'cluster.open-cluster-management.io/clusterset=production', 'topology=hosted'],
+      nodes: { ready: 6, warning: 0, danger: 0 },
+      addons: { ok: 5, degraded: 0, progressing: 0 },
+      created: '03 Nov 2026, 09:41 UTC'
+    },
+    {
+      name: 'hcp-east-02', namespace: 'clusters', hostedOn: 'hcp-host-aws-01',
+      status: 'Importing', statusKind: 'progress',
+      infra: 'Amazon Web Services', infraMark: 'aws',
+      controlPlane: 'Hosted',
+      distribution: 'OpenShift 4.19.12', updateAvailable: false,
+      clusterSet: 'production',
+      labels: ['cloud=Amazon', 'vendor=OpenShift', 'env=prod', 'region=us-east-2',
+               'hypershift.open-cluster-management.io/hosted-cluster=true', 'name=hcp-east-02'],
+      nodes: { ready: 2, warning: 1, danger: 0 },
+      addons: { ok: 2, degraded: 0, progressing: 3 },
+      created: '16 Dec 2026, 08:12 UTC'
+    },
+    {
+      name: 'bm-edge-03', namespace: 'bm-edge-03',
+      status: 'Degraded', statusKind: 'warn',
+      infra: 'Bare metal', infraMark: 'bm',
+      controlPlane: 'Standalone',
+      distribution: 'OpenShift 4.18.21', updateAvailable: true,
+      clusterSet: 'edge',
+      labels: ['cloud=BareMetal', 'vendor=OpenShift', 'env=prod', 'site=lab-rdu2',
+               'name=bm-edge-03', 'cluster.open-cluster-management.io/clusterset=edge', 'topology=compact'],
+      nodes: { ready: 3, warning: 1, danger: 1 },
+      addons: { ok: 4, degraded: 2, progressing: 0 },
+      created: '08 Aug 2026, 17:55 UTC'
+    },
+    {
+      name: 'kv-dev-04', namespace: 'kv-dev-04', hostedOn: 'local-cluster',
+      status: 'Offline', statusKind: 'danger',
+      infra: 'OpenShift Virtualization', infraMark: 'kv',
+      controlPlane: 'Hosted',
+      distribution: 'OpenShift 4.20.1', updateAvailable: false,
+      clusterSet: 'dev',
+      labels: ['cloud=Other', 'vendor=OpenShift', 'env=dev', 'name=kv-dev-04',
+               'hypershift.open-cluster-management.io/hosted-cluster=true', 'platform=KubeVirt'],
+      nodes: { ready: 0, warning: 0, danger: 2 },
+      addons: { ok: 0, degraded: 0, progressing: 0 },
+      created: '28 Nov 2026, 11:30 UTC'
+    }
+  ];
+
+  /* ---------------- hosting clusters (HCP proxy from hub) ----------------
+     A hosting cluster is a ManagedCluster running the HyperShift operator.
+     The proxy requires ?hostingCluster=<name> on every call, and gates each
+     request on checkSpokeHealth (available) then checkHubPermission (admin).
+  */
+  var HOSTING_CLUSTERS = [
+    { name: 'local-cluster', available: true,  admin: true,  arch: 'amd64',
+      operator: '4.20.0', isHub: true,  message: 'Managed cluster is available',
+      platforms: ['aws', 'kubevirt'] },
+    { name: 'hcp-host-aws-01', available: true,  admin: true,  arch: 'amd64',
+      operator: '4.19.9', isHub: false, message: 'Managed cluster is available',
+      platforms: ['aws'] },
+    { name: 'arm-host-02', available: true,  admin: false, arch: 'arm64',
+      operator: '4.20.0', isHub: false, message: 'Managed cluster is available',
+      platforms: ['aws', 'kubevirt'] },
+    { name: 'bm-edge-03', available: false, admin: true,  arch: 'amd64',
+      operator: '4.18.21', isHub: false, message: 'Klusterlet agent stopped reporting 42m ago',
+      platforms: ['kubevirt'] }
+  ];
+
+  /* HostedClusters as the proxy sees them on each hosting cluster. These include
+     clusters that are not ManagedClusters yet, which is what the Cluster list
+     cannot show today. */
+  var HOSTED = {
+    'local-cluster': [
+      { name: 'dev-01', namespace: 'clusters', version: '4.19.12', arch: 'amd64', platform: 'aws',
+        state: 'Available', nodePools: '2 / 2', createdVia: 'hub', imported: 'Imported' },
+      { name: 'sandbox-02', namespace: 'clusters', version: '4.19.12', arch: 'amd64', platform: 'aws',
+        state: 'Progressing', nodePools: '0 / 2', createdVia: 'direct', imported: 'Not imported' },
+      { name: 'ci-03', namespace: 'clusters', version: '4.18.21', arch: 'amd64', platform: 'kubevirt',
+        state: 'Available', nodePools: '3 / 3', createdVia: 'hub', imported: 'Imported' }
+    ],
+    'hcp-host-aws-01': [
+      { name: 'prod-east', namespace: 'clusters', version: '4.19.12', arch: 'amd64', platform: 'aws',
+        state: 'Available', nodePools: '6 / 6', createdVia: 'direct', imported: 'Imported' },
+      { name: 'prod-west', namespace: 'clusters', version: '4.19.12', arch: 'amd64', platform: 'aws',
+        state: 'Available', nodePools: '4 / 4', createdVia: 'hub', imported: 'Importing' }
+    ],
+    'arm-host-02': [
+      { name: 'arm-dev-01', namespace: 'clusters', version: '4.20.1', arch: 'arm64', platform: 'aws',
+        state: 'Available', nodePools: '2 / 2', createdVia: 'direct', imported: 'Imported' }
+    ],
+    'bm-edge-03': []
+  };
+
+  /* ---------------- platform registry ----------------
+     One entry per HyperShift PlatformType. The create wizard is driven entirely
+     from this table: the Platform step lists it, the Cluster details and Node
+     pool steps render `detail` and `nodePool`, and the CLI preview is built from
+     each field's `flag`. Adding a platform means adding one entry and listing it
+     on a hosting cluster's `platforms` — no changes to the wizard code.
+
+     `status: 'planned'` renders the card greyed out and blocks selection.
+     Field names match the HostedCluster / NodePool API:
+       aws.instanceType · kubevirt.memory, .cores
+       azure.vmSize · gcp.machineType · openstack.flavor · powervs.processors
+  */
+  var PLATFORMS = [
+    { id: 'aws', apiType: 'AWS', label: 'Amazon Web Services', cli: 'aws', status: 'ga',
+      desc: 'Worker nodes are EC2 instances in the hosting cluster account.',
+      detail: [
+        { key: 'pullSecret', label: 'Pull secret', type: 'text', def: './test_pull-secret.json', flag: '--pull-secret' },
+        { key: 'sshKey', label: 'SSH public key', type: 'text', def: './ssh_pub.pub', flag: '--ssh-key' },
+        { key: 'baseDomain', label: 'Base domain', type: 'text', def: 'dev08.red-chesterfield.com', flag: '--base-domain' },
+        { key: 'region', label: 'Region', type: 'select', def: 'us-east-1', flag: '--region',
+          options: ['us-east-1', 'us-east-2', 'us-west-2', 'eu-central-1'] },
+
+        { key: 'roleArn', label: 'Role ARN', group: 'AWS account', type: 'text',
+          def: 'arn:aws:iam::273233148990:role/yikim-hcp-cli-role', flag: '--role-arn' },
+        { key: 'stsCreds', label: 'STS credentials', group: 'AWS account', type: 'text', def: './sts.json', flag: '--sts-creds' },
+        { key: 'oidcBucket', label: 'OIDC S3 bucket', group: 'AWS account', type: 'text',
+          def: 'yikim-hosting', flag: '--oidc-storage-provider-s3-bucket-name' },
+        { key: 'oidcRegion', label: 'OIDC S3 region', group: 'AWS account', type: 'select', def: 'us-east-1',
+          flag: '--oidc-storage-provider-s3-region', options: ['us-east-1', 'us-east-2', 'us-west-2', 'eu-central-1'] },
+
+        { key: 'cpAvailability', label: 'Control plane availability', group: 'Availability', type: 'select',
+          def: 'SingleReplica', flag: '--control-plane-availability-policy',
+          options: ['SingleReplica', 'HighlyAvailable'] },
+        { key: 'infraAvailability', label: 'Infrastructure availability', group: 'Availability', type: 'select',
+          def: 'SingleReplica', flag: '--infra-availability-policy',
+          options: ['SingleReplica', 'HighlyAvailable'] }
+      ],
+      nodePool: [
+        { key: 'instanceType', label: 'Instance type', type: 'select', def: 'm6i.xlarge', flag: '--instance-type',
+          options: ['m6i.large', 'm6i.xlarge', 'm6i.2xlarge', 'm6g.xlarge'] }
+      ] },
+
+    { id: 'kubevirt', apiType: 'KubeVirt', label: 'OpenShift Virtualization', cli: 'kubevirt', status: 'ga',
+      desc: 'Worker nodes run as virtual machines on the hosting cluster itself.',
+      detail: [
+        { key: 'storageClass', label: 'Root volume storage class', type: 'text',
+          def: 'ocs-storagecluster-ceph-rbd', flag: '--root-volume-storage-class' }
+      ],
+      nodePool: [
+        { key: 'cores', label: 'vCPU cores', type: 'number', def: 2, min: 1, max: 32, flag: '--cores' },
+        { key: 'memory', label: 'Memory', type: 'select', def: '8Gi', flag: '--memory',
+          options: ['4Gi', '8Gi', '16Gi', '32Gi'] },
+        { key: 'rootVolumeSize', label: 'Root volume (GiB)', type: 'number', def: 32, min: 16, max: 512, flag: '--root-volume-size' }
+      ] },
+
+    { id: 'azure', apiType: 'Azure',     label: 'Microsoft Azure',  cli: 'azure',     status: 'planned', desc: 'Worker nodes as Azure VMs (vmSize).' },
+    { id: 'gcp', apiType: 'GCP',       label: 'Google Cloud',     cli: 'gcp',       status: 'planned', desc: 'Worker nodes as GCE instances (machineType).' },
+    { id: 'openstack', apiType: 'OpenStack', label: 'OpenStack',        cli: 'openstack', status: 'planned', desc: 'Worker nodes from an OpenStack flavor.' },
+    { id: 'powervs', apiType: 'PowerVS',   label: 'IBM Power VS',     cli: 'powervs',   status: 'planned', desc: 'Worker nodes on IBM Power Virtual Server.' },
+    { id: 'ibmcloud', apiType: 'IBMCloud',  label: 'IBM Cloud',        cli: 'ibmcloud',  status: 'planned', desc: 'Managed by IBM Cloud.' }
+  ];
+
+  function platformById(id) {
+    for (var i = 0; i < PLATFORMS.length; i++) if (PLATFORMS[i].id === id) return PLATFORMS[i];
+    return PLATFORMS[0];
+  }
+  function platformFields(id) {
+    var p = platformById(id);
+    return (p.detail || []).concat(p.nodePool || []);
+  }
+  /* Fills in any field the chosen platform needs and drops the previous one's. */
+  function applyPlatformDefaults(f, id) {
+    PLATFORMS.forEach(function (p) {
+      (p.detail || []).concat(p.nodePool || []).forEach(function (fld) {
+        if (p.id !== id) delete f[fld.key];
+      });
+    });
+    platformFields(id).forEach(function (fld) {
+      if (f[fld.key] === undefined) f[fld.key] = fld.def;
+    });
+  }
+
+  /* Wizard steps. `gate` is how many pre-flight checks must be clear before Next
+     is allowed on that step. The Node pool step drops out for platforms that
+     create no NodePool (platform None), so steps are addressed by id, never by a
+     hard-coded index. */
+  var WIZ_ALL = [
+    { id: 'host',     label: 'Hosting cluster', gate: 2 },
+    { id: 'platform', label: 'Platform',        gate: 3 },
+    { id: 'details',  label: 'Cluster details', gate: 4 },
+    { id: 'nodepool', label: 'Node pool',       gate: 5 },
+    { id: 'review',   label: 'Review',          gate: 5 }
+  ];
+  function wizSteps() {
+    var p = platformById(state.form.platform);
+    return WIZ_ALL.filter(function (s) { return !(s.id === 'nodepool' && p.noNodePool); });
+  }
+  function wizStepId() {
+    var steps = wizSteps();
+    return (steps[Math.min(state.wizStep, steps.length - 1)] || steps[0]).id;
+  }
+
+  /* ---------------- state ---------------- */
+  var state = {
+    search: '',
+    filters: { status: [], controlPlane: [], infra: [], label: [] },
+    sortKey: 'name',
+    sortDir: 1,
+    page: 1,
+    perPage: 5,
+    selected: Object.create(null),
+    view: 'stack',
+    expandedLabels: Object.create(null),
+    hostingCluster: 'local-cluster',
+    detail: null,
+    detailTab: 'log',
+    openJob: null,
+    lcKind: null,
+    lcCluster: null,
+    lcStep: 0,
+    lcMax: 0,
+    lcForm: {},
+    log: [],
+    logShown: 0,
+    follow: true,
+    paused: false,
+    timer: null,
+    wizStep: 0,
+    wizMaxStep: 0,
+    form: {
+      hostingCluster: 'local-cluster',
+      name: '',
+      namespace: 'clusters',
+      platform: 'aws',
+      releaseImage: 'quay.io/openshift-release-dev/ocp-release:4.19.12-x86_64',
+      replicas: 2,
+      arch: 'amd64',
+      region: 'us-east-1',
+      baseDomain: 'dev08.red-chesterfield.com',
+      instanceType: 'm6i.xlarge'   // openWizard() refills these from PLATFORMS
+    }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  /* ---------------- icons ---------------- */
+  var ICON = {
+    ready: '<svg class="icon" viewBox="0 0 512 512"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"/></svg>',
+    progress: '<svg class="icon" viewBox="0 0 512 512"><path d="M440.65 12.57l4 82.77A247.16 247.16 0 0 0 255.83 8C134.73 8 33.91 94.92 12.29 209.82A12 12 0 0 0 24.09 224h49.05a12 12 0 0 0 11.67-9.26 175.91 175.91 0 0 1 317-56.94l-101.46-4.86a12 12 0 0 0-12.57 12v47.41a12 12 0 0 0 12 12H500a12 12 0 0 0 12-12V12a12 12 0 0 0-12-12h-47.37a12 12 0 0 0-11.98 12.57zM255.83 432a175.61 175.61 0 0 1-146-77.8l101.8 4.87a12 12 0 0 0 12.57-12v-47.4a12 12 0 0 0-12-12H12a12 12 0 0 0-12 12V500a12 12 0 0 0 12 12h47.35a12 12 0 0 0 12-12.57l-4.15-82.57A247.17 247.17 0 0 0 255.83 504c121.11 0 221.93-86.92 243.55-201.82a12 12 0 0 0-11.8-14.18h-49.05a12 12 0 0 0-11.67 9.26A175.86 175.86 0 0 1 255.83 432z"/></svg>',
+    warn: '<svg class="icon" viewBox="0 0 576 512"><path d="M569.517 440.013C587.975 472.007 564.806 512 527.94 512H48.054c-36.937 0-59.999-40.055-41.577-71.987L246.423 23.985c18.467-32.009 64.72-31.951 83.154 0l239.94 416.028zM288 354c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z"/></svg>',
+    danger: '<svg class="icon" viewBox="0 0 512 512"><path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zm-248 50c-25.405 0-46 20.595-46 46s20.595 46 46 46 46-20.595 46-46-20.595-46-46-46zm-43.673-165.346l7.418 136c.347 6.364 5.609 11.346 11.982 11.346h48.546c6.373 0 11.635-4.982 11.982-11.346l7.418-136c.375-6.874-5.098-12.654-11.982-12.654h-63.383c-6.884 0-12.356 5.78-11.981 12.654z"/></svg>',
+    unknown: '<svg class="icon" viewBox="0 0 512 512"><path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"/></svg>',
+    update: '<svg class="icon" viewBox="0 0 512 512"><path d="M8 256C8 119 119 8 256 8s248 111 248 248-111 248-248 248S8 393 8 256zm143.6 28.9l72.4-75.5V392c0 13.3 10.7 24 24 24h16c13.3 0 24-10.7 24-24V209.4l72.4 75.5c9.3 9.7 24.8 9.9 34.3.4l10.9-11c9.4-9.4 9.4-24.6 0-33.9L273 107.7c-9.4-9.4-24.6-9.4-33.9 0L106.3 240.4c-9.4 9.4-9.4 24.6 0 33.9l10.9 11c9.6 9.5 25.1 9.3 34.4-.4z"/></svg>',
+    kebab: '<svg class="icon" viewBox="0 0 128 512"><path d="M64 360c30.9 0 56 25.1 56 56s-25.1 56-56 56-56-25.1-56-56 25.1-56 56-56zm0-160c30.9 0 56 25.1 56 56s-25.1 56-56 56-56-25.1-56-56 25.1-56 56-56zm0-160c30.9 0 56 25.1 56 56s-25.1 56-56 56-56-25.1-56-56 25.1-56 56-56z"/></svg>'
+  };
+  var STATUS_CLASS = { ready: 's-ready', progress: 's-progress', warn: 's-warn', danger: 's-danger', unknown: 's-unknown' };
+
+  /* ---------------- derived ---------------- */
+  function filtered() {
+    var q = state.search.trim().toLowerCase();
+    var f = state.filters;
+    return CLUSTERS.filter(function (c) {
+      if (q) {
+        var hay = [c.name, c.namespace, c.status, c.infra, c.controlPlane, c.distribution, c.clusterSet]
+          .concat(c.labels).join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (f.status.length && f.status.indexOf(c.status) === -1) return false;
+      if (f.controlPlane.length && f.controlPlane.indexOf(c.controlPlane) === -1) return false;
+      if (f.infra.length) {
+        var hit = f.infra.some(function (v) { return c.infra.indexOf(v) !== -1; });
+        if (!hit) return false;
+      }
+      if (f.label.length) {
+        var all = f.label.every(function (v) { return c.labels.indexOf(v) !== -1; });
+        if (!all) return false;
+      }
+      return true;
+    });
+  }
+
+  function sorted(rows) {
+    var key = state.sortKey, dir = state.sortDir;
+    return rows.slice().sort(function (a, b) {
+      var av, bv;
+      if (key === 'nodeTotal') {
+        av = a.nodes.ready + a.nodes.warning + a.nodes.danger;
+        bv = b.nodes.ready + b.nodes.warning + b.nodes.danger;
+      } else { av = a[key]; bv = b[key]; }
+      if (typeof av === 'number') return (av - bv) * dir;
+      return String(av).localeCompare(String(bv), undefined, { numeric: true }) * dir;
+    });
+  }
+
+  function pageRows(rows) {
+    var start = (state.page - 1) * state.perPage;
+    return rows.slice(start, start + state.perPage);
+  }
+
+  /* ---------------- cell builders ---------------- */
+  function statusCell(c) {
+    return '<span class="status ' + STATUS_CLASS[c.statusKind] + '">' + ICON[c.statusKind] +
+      '<a href="#" class="label" data-toast="' + esc(c.name + ' status: ' + c.status) + '">' + esc(c.status) + '</a></span>';
+  }
+  function distributionCell(c) {
+    var html = esc(c.distribution);
+    if (c.updateAvailable) {
+      html += '<a class="update-link" href="#" data-toast="Upgrade ' + esc(c.name) + ' — the upgrade modal is a mock in this POC.">' +
+        ICON.update + ' Update available</a>';
+    }
+    return html;
+  }
+  var INFRA_MARK = {
+    aws: '<span class="aws-mark"><span class="aws-word">aws</span>' +
+         '<svg class="aws-swoosh" viewBox="0 0 42 9" aria-hidden="true">' +
+         '<path d="M1.6 2.4c7.4 4.6 22.6 6.1 31.6 1.3" fill="none" stroke="#ff9900" stroke-width="2.1" stroke-linecap="round"/>' +
+         '<path d="M30.6 1.3l7 1.7-5.2 3.4z" fill="#ff9900"/></svg></span>',
+    bm: '<span class="infra-mark">bm</span>',
+    kv: '<span class="infra-mark">kv</span>'
+  };
+  function infraCell(c) {
+    return '<span class="infra">' + (INFRA_MARK[c.infraMark] || '') + esc(c.infra) + '</span>';
+  }
+  function controlPlaneCell(c) {
+    var html = esc(c.controlPlane);
+    if (c.controlPlane === 'Hosted' && c.hostedOn) {
+      html += '<span class="cell-sub">hosted on ' + esc(c.hostedOn) + '</span>';
+    }
+    return html;
+  }
+  function labelsCell(c, limit) {
+    var expanded = !!state.expandedLabels[c.name];
+    var shown = expanded ? c.labels : c.labels.slice(0, limit);
+    var html = '<div class="labels">';
+    shown.forEach(function (l) { html += '<span class="chip">' + esc(l) + '</span>'; });
+    html += '</div>';
+    if (c.labels.length > limit) {
+      html += '<button class="chip-more" data-more="' + esc(c.name) + '">' +
+        (expanded ? 'Show less' : (c.labels.length - limit) + ' more') + '</button>';
+    }
+    return html;
+  }
+  function nodesCell(c) {
+    var n = c.nodes, html = '<span class="count-group">';
+    if (n.ready) html += '<span class="count-pill cp-ok">' + ICON.ready + '<span class="num">' + n.ready + '</span></span>';
+    if (n.warning) html += '<span class="count-pill cp-warn">' + ICON.warn + '<span class="num">' + n.warning + '</span></span>';
+    if (n.danger) html += '<span class="count-pill cp-bad">' + ICON.danger + '<span class="num">' + n.danger + '</span></span>';
+    if (!n.ready && !n.warning && !n.danger) html += '<span class="count-pill cp-none">0</span>';
+    return html + '</span>';
+  }
+  function addonsCell(c) {
+    var a = c.addons, html = '<span class="count-group">';
+    if (a.ok) html += '<span class="count-pill cp-ok">' + ICON.ready + '<span class="num">' + a.ok + '</span></span>';
+    if (a.progressing) html += '<span class="count-pill cp-none">' + ICON.progress + '<span class="num">' + a.progressing + '</span></span>';
+    if (a.degraded) html += '<span class="count-pill cp-bad">' + ICON.danger + '<span class="num">' + a.degraded + '</span></span>';
+    if (!a.ok && !a.progressing && !a.degraded) html += '<span class="count-pill cp-none">None</span>';
+    return html + '</span>';
+  }
+
+  /* ---------------- render ---------------- */
+  function render() {
+    var rows = sorted(filtered());
+    var totalPages = Math.max(1, Math.ceil(rows.length / state.perPage));
+    if (state.page > totalPages) state.page = totalPages;
+    var visible = pageRows(rows);
+
+    renderChips();
+    renderTable(visible);
+    renderStack(visible);
+
+    var empty = rows.length === 0;
+    $('emptyState').hidden = !empty;
+    $('tableView').hidden = empty || state.view !== 'table';
+    $('stackView').hidden = empty || state.view !== 'stack';
+
+    var first = rows.length ? (state.page - 1) * state.perPage + 1 : 0;
+    var last = Math.min(state.page * state.perPage, rows.length);
+    $('topRange').textContent = first + ' - ' + last + ' of ' + rows.length;
+    $('footRange').textContent = first + ' - ' + last + ' of ' + rows.length + ' items';
+    $('pageTotal').textContent = totalPages;
+    $('pageInput').value = state.page;
+
+    var atFirst = state.page <= 1, atLast = state.page >= totalPages;
+    ['topPrev', 'footPrev', 'footFirst'].forEach(function (id) { $(id).disabled = atFirst; });
+    ['topNext', 'footNext', 'footLast'].forEach(function (id) { $(id).disabled = atLast; });
+
+    var selCount = Object.keys(state.selected).length;
+    $('actionsBtn').disabled = selCount === 0;
+    var sel = $('selectAll');
+    sel.checked = visible.length > 0 && visible.every(function (c) { return state.selected[c.name]; });
+    sel.indeterminate = !sel.checked && visible.some(function (c) { return state.selected[c.name]; });
+    var noneBtn = document.querySelector('[data-select="none"]');
+    if (noneBtn) noneBtn.textContent = 'Select none (' + selCount + ' items)';
+
+    document.querySelectorAll('th.sortable').forEach(function (th) {
+      var active = th.getAttribute('data-sort') === state.sortKey;
+      th.classList.toggle('is-sorted', active);
+      th.querySelector('.sort-ind').textContent = active ? (state.sortDir === 1 ? '▲' : '▼') : '⇅';
+    });
+  }
+
+  function renderChips() {
+    var bar = $('chipbar'), html = '';
+    Object.keys(state.filters).forEach(function (group) {
+      state.filters[group].forEach(function (value) {
+        html += '<span class="filter-chip">' + esc(value) +
+          '<button type="button" aria-label="Remove filter ' + esc(value) + '" data-chip-group="' + group +
+          '" data-chip-value="' + esc(value) + '">✕</button></span>';
+      });
+    });
+    if (html) html += '<button class="chip-more" id="chipClear">Clear all filters</button>';
+    bar.innerHTML = html;
+  }
+
+  function renderTable(rows) {
+    $('tableBody').innerHTML = rows.map(function (c) {
+      var isSel = !!state.selected[c.name];
+      return '<tr class="' + (isSel ? 'is-selected' : '') + '">' +
+        '<td class="col-check"><input type="checkbox" data-row="' + esc(c.name) + '"' + (isSel ? ' checked' : '') +
+          ' aria-label="Select ' + esc(c.name) + '"></td>' +
+        '<td class="cell-name"><a href="#" data-toast="Cluster details for ' + esc(c.name) + ' are not part of this POC.">' + esc(c.name) + '</a></td>' +
+        '<td>' + esc(c.namespace) + '</td>' +
+        '<td>' + statusCell(c) + '</td>' +
+        '<td>' + infraCell(c) + '</td>' +
+        '<td>' + controlPlaneCell(c) + '</td>' +
+        '<td>' + distributionCell(c) + '</td>' +
+        '<td>' + esc(c.clusterSet) + '</td>' +
+        '<td>' + labelsCell(c, 2) + '</td>' +
+        '<td>' + nodesCell(c) + '</td>' +
+        '<td>' + addonsCell(c) + '</td>' +
+        '<td class="col-kebab"><button class="kebab" aria-label="Actions for ' + esc(c.name) +
+          '" data-kebab="' + esc(c.name) + '">' + ICON.kebab + '</button></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderStack(rows) {
+    $('stackView').innerHTML = rows.map(function (c) {
+      var isSel = !!state.selected[c.name];
+      return '<article class="stack-card ' + (isSel ? 'is-selected' : '') + '">' +
+        '<div class="stack-tools">' +
+          '<input type="checkbox" data-row="' + esc(c.name) + '"' + (isSel ? ' checked' : '') +
+            ' aria-label="Select ' + esc(c.name) + '">' +
+          '<button class="kebab" aria-label="Actions for ' + esc(c.name) + '" data-kebab="' + esc(c.name) + '">' + ICON.kebab + '</button>' +
+        '</div>' +
+        '<dl class="stack-grid">' +
+          '<dt>Name</dt><dd><a class="cluster-link" href="#" data-toast="Cluster details for ' + esc(c.name) + ' are not part of this POC.">' + esc(c.name) + '</a></dd>' +
+          '<dt>Namespace</dt><dd>' + esc(c.namespace) + '</dd>' +
+          '<dt>Status</dt><dd>' + statusCell(c) + '</dd>' +
+          '<dt>Distribution version</dt><dd>' + distributionCell(c) + '</dd>' +
+          '<dt>Infrastructure</dt><dd>' + infraCell(c) + '</dd>' +
+          '<dt>Control plane type</dt><dd>' + controlPlaneCell(c) + '</dd>' +
+          '<dt>Cluster set</dt><dd>' + esc(c.clusterSet) + '</dd>' +
+          '<dt>Labels</dt><dd>' + labelsCell(c, 3) + '</dd>' +
+          '<dt>Nodes</dt><dd>' + nodesCell(c) + '</dd>' +
+        '</dl>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ================= hosted control planes ================= */
+
+  var DNS1123 = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?$/;
+  var ICON_PENDING = '<svg class="icon" viewBox="0 0 512 512"><path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200z"/></svg>';
+
+  function hostingByName(n) {
+    for (var i = 0; i < HOSTING_CLUSTERS.length; i++) {
+      if (HOSTING_CLUSTERS[i].name === n) return HOSTING_CLUSTERS[i];
+    }
+    return null;
+  }
+
+  /* The gates the proxy applies, in the order the Go code applies them:
+     checkSpokeHealth -> checkHubPermission -> validateHostedClusterNotExists
+     -> validateArchAgainstHostingCluster. The platform check sits third: it is
+     a client-side gate, since the hosting cluster's HyperShift operator only
+     reconciles the platforms its providers are built for. */
+  function computeChecks() {
+    var f = state.form;
+    var hc = hostingByName(f.hostingCluster);
+    var plat = platformById(f.platform);
+    var checks = [];
+
+    checks.push(hc && hc.available
+      ? { state: 'pass', title: 'Hosting cluster reachable', detail: hc.name + ' — ManagedCluster Available=True' }
+      : { state: 'fail', title: 'Hosting cluster not available', detail: hc ? hc.message : 'No hosting cluster selected' });
+
+    checks.push(hc && hc.admin
+      ? { state: 'pass', title: 'You have admin on this cluster', detail: 'clusterview UserPermission managedcluster:admin' }
+      : { state: 'fail', title: 'No admin access', detail: 'Your managedcluster:admin bindings do not include ' + (hc ? hc.name : 'this cluster') });
+
+    if (plat.status === 'planned') {
+      checks.push({ state: 'fail', title: 'Platform not available yet',
+        detail: plat.label + ' is in the HyperShift API but is not offered from the hub yet' });
+    } else if (hc && hc.platforms.indexOf(plat.id) === -1) {
+      checks.push({ state: 'fail', title: 'Platform not supported here',
+        detail: hc.name + ' supports ' + hc.platforms.join(', ') + ' — not ' + plat.id });
+    } else {
+      checks.push({ state: 'pass', title: 'Platform supported',
+        detail: plat.label + ' (platform: ' + plat.id + ') is available on ' + (hc ? hc.name : 'this cluster') });
+    }
+
+    var existing = (HOSTED[f.hostingCluster] || []).map(function (h) { return h.name; });
+    if (!f.name) {
+      checks.push({ state: 'pending', title: 'Name availability', detail: 'Enter a cluster name to check' });
+    } else if (!DNS1123.test(f.name)) {
+      checks.push({ state: 'fail', title: 'Name is not valid', detail: 'Must be a DNS-1123 subdomain: lowercase letters, digits and hyphens' });
+    } else if (existing.indexOf(f.name) !== -1) {
+      checks.push({ state: 'fail', title: 'Name already in use', detail: '"' + f.name + '" already exists on ' + f.hostingCluster });
+    } else {
+      checks.push({ state: 'pass', title: 'Name is available', detail: '"' + f.name + '" is free on ' + f.hostingCluster });
+    }
+
+    var multi = /-multi/.test(f.releaseImage);
+    if (plat.noNodePool) {
+      checks.push({ state: 'pass', title: 'Architecture check skipped',
+        detail: 'Platform ' + plat.id + ' creates no NodePool, so there is nothing to match against the hosting cluster' });
+    } else if (multi) {
+      checks.push({ state: 'pass', title: 'Architecture compatible', detail: 'Multi-arch release image — any NodePool architecture is allowed' });
+    } else if (hc && f.arch === hc.arch) {
+      checks.push({ state: 'pass', title: 'Architecture compatible', detail: 'NodePool ' + f.arch + ' matches hosting cluster ' + hc.arch });
+    } else {
+      checks.push({ state: 'fail', title: 'Architecture mismatch', detail: 'NodePool ' + f.arch + ' does not match hosting cluster ' + (hc ? hc.arch : '?') + '. Use a -multi release image or change the NodePool architecture.' });
+    }
+
+    return checks;
+  }
+
+  function checksOk(checks, upTo) {
+    var n = typeof upTo === 'number' ? upTo : checks.length;
+    for (var i = 0; i < n; i++) if (checks[i].state === 'fail') return false;
+    return true;
+  }
+  /* How many checks the current step is responsible for clearing. */
+  function stepGate() {
+    var steps = wizSteps();
+    var s = steps[Math.min(state.wizStep, steps.length - 1)] || steps[0];
+    return s.gate;
+  }
+
+  function renderHcp() {
+    var sel = $('hostingSelect');
+    sel.innerHTML = HOSTING_CLUSTERS.map(function (h) {
+      return '<option value="' + esc(h.name) + '"' + (h.name === state.hostingCluster ? ' selected' : '') + '>' +
+        esc(h.name) + (h.isHub ? ' (hub)' : '') + '</option>';
+    }).join('');
+
+    var hc = hostingByName(state.hostingCluster);
+    $('hostingFacts').innerHTML =
+      '<span class="fact ' + (hc.available ? 'ok' : 'bad') + '">' + (hc.available ? ICON.ready : ICON.danger) +
+        (hc.available ? 'Available' : 'Unavailable') + '</span>' +
+      '<span class="fact">arch <b>' + esc(hc.arch) + '</b></span>' +
+      '<span class="fact">HyperShift operator <b>' + esc(hc.operator) + '</b></span>' +
+      '<span class="fact ' + (hc.admin ? '' : 'bad') + '">access <b>' + (hc.admin ? 'admin' : 'view only') + '</b></span>';
+
+    $('openWizard').disabled = !hc.available || !hc.admin;
+
+    if (state.detail) { renderDetail(); return; }
+
+    var body = '';
+    if (!hc.available) {
+      body = alertHtml('danger', ICON.danger, 'Hosting cluster is not available',
+        'The hub cannot reach ' + esc(hc.name) + ' through cluster-proxy, so hosted clusters on it cannot be listed or created. ' + esc(hc.message) + '.');
+    } else if (!hc.admin) {
+      body = alertHtml('warn', ICON.warn, 'You do not have admin access to this hosting cluster',
+        'Listing and creating hosted clusters through the hub needs admin access to ' + esc(hc.name) + '. ' +
+        'The clusterview UserPermission <code>managedcluster:admin</code> has no binding for this cluster. ' +
+        'Ask a hub administrator to grant you the cluster admin role on it.');
+    } else {
+      var rows = HOSTED[hc.name] || [];
+      if (!rows.length) {
+        body = '<div class="empty"><h3>No hosted clusters on ' + esc(hc.name) + '</h3>' +
+          '<p>Create one from the hub and it appears here as soon as the HostedCluster exists — before it is imported as a managed cluster.</p></div>';
+      } else {
+        body = '<div class="table-wrap"><table class="clusters" aria-label="Hosted clusters">' +
+          '<thead><tr><th>Name</th><th>Namespace</th><th>Platform</th><th>Control plane</th><th>Version</th>' +
+          '<th>Node pools</th><th>Created via</th><th>Import status</th><th class="col-kebab"><span class="sr">Actions</span></th></tr></thead><tbody>' +
+          rows.map(function (h) {
+            var st = h.state === 'Available' ? 'ready' : (h.state === 'Degraded' ? 'danger' : 'progress');
+            return '<tr>' +
+              '<td class="cell-name"><a href="#" data-hc="' + esc(h.name) + '">' + esc(h.name) + '</a></td>' +
+              '<td>' + esc(h.namespace) + '</td>' +
+              '<td>' + esc(platformById(h.platform || 'aws').label) +
+                ' <span class="chip">' + esc(h.platform || 'aws') + '</span></td>' +
+              '<td><span class="status ' + STATUS_CLASS[st] + '">' + ICON[st] + '<span class="label" style="color:inherit">' + esc(h.state) + '</span></span></td>' +
+              '<td>' + esc(h.version) + ' <span class="chip">' + esc(h.arch) + '</span></td>' +
+              '<td class="num">' + esc(h.nodePools) + '</td>' +
+              '<td>' + (h.createdVia === 'hub'
+                ? '<span class="badge from-hub" title="hcp.ocm.io/created-via: hcp-from-hub">from hub</span>'
+                : '<span class="badge">hosting cluster</span>') + '</td>' +
+              '<td>' + (h.imported === 'Imported'
+                ? '<span class="badge imported">Imported</span>'
+                : '<span class="badge">' + esc(h.imported) + '</span>') + '</td>' +
+              '<td class="col-kebab"><button class="kebab" aria-label="Actions for ' + esc(h.name) + '" data-kebab="' + esc(h.name) + '">' + ICON.kebab + '</button></td>' +
+            '</tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<div class="table-foot"><span style="color:var(--text-subtle)">' +
+            'Listed through <code>GET /apis/hcp.ocm.io/v1alpha1/namespaces/clusters/hostedclusters?hostingCluster=' + esc(hc.name) + '</code>' +
+          '</span></div>';
+      }
+    }
+    $('hcpContent').innerHTML = body;
+  }
+
+  /* ---------------- hosted cluster detail + provisioning job log ----------------
+     This log is only what `hcp from-hub create <platform>` itself prints. The CLI
+     exits as soon as the HostedCluster is accepted by the hosting cluster — it does
+     NOT wait for the control plane, and it has nothing to say about the import.
+     Control plane rollout and the hypershift-addon import are cluster state the
+     console polls afterwards, rendered separately below the log.
+  */
+  function phasesFor(plat) {
+    return plat.id === 'aws'
+      ? ['Infrastructure', 'IAM', 'HostedCluster']
+      : ['Validate', 'HostedCluster'];
+  }
+  /* What the console polls once the CLI has exited. Two independent conditions:
+     the control plane is the HyperShift operator's job, the hub import is the
+     hypershift-addon's. See pkg/agent/auto_import_controller.go — auto-import
+     only runs on the local-cluster agent and only after the control plane is
+     Available, so a HostedCluster on a remote hosting cluster is never imported
+     for you. That is what the Import to hub button is for. */
+  var CP_STAGES = [
+    { v: 'Progressing', note: 'HostedCluster Available=False — control plane deployments rolling out' },
+    { v: 'Available',   note: 'HostedCluster Available=True' }
+  ];
+  var IMPORT_STAGES = [
+    { v: 'Not imported',    note: 'No ManagedCluster on the hub yet' },
+    { v: 'Importing',       note: 'ManagedCluster created with klusterlet-deploy-mode=Hosted — klusterlet applying' },
+    { v: 'Imported to hub', note: 'ManagedCluster Available=True — the cluster is now in the Cluster list' }
+  ];
+
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function padr(s, w) { while (s.length < w) s += ' '; return s; }
+
+  /* Stable pseudo-random infra suffix, the way hcp derives infra-id from the name. */
+  function infraId(n) {
+    var s = 7; for (var i = 0; i < n.length; i++) s = (s * 31 + n.charCodeAt(i)) >>> 0;
+    return n + '-' + s.toString(36).slice(0, 5);
+  }
+
+  function buildJobLog(h, host) {
+    var ns = h.namespace, n = h.name;
+    var plat = platformById(h.platform || 'aws');
+    var f = h.form || {};
+    var t = 0, L = [];
+    var add = function (dt, phase, lvl, msg) { t += dt; L.push({ t: t, p: phase, l: lvl, m: msg }); };
+
+    /* The invocation, wrapped the way a shell echoes it back. */
+    var rows = cliRows({
+      platform: plat.id, hostingCluster: host, name: n, namespace: ns,
+      replicas: h.replicas || 1, arch: h.arch,
+      releaseImage: f.releaseImage || 'quay.io/openshift-release-dev/ocp-release:' + h.version + '-x86_64',
+      pullSecret: f.pullSecret || './test_pull-secret.json',
+      sshKey: f.sshKey || './ssh_pub.pub',
+      baseDomain: f.baseDomain || 'dev08.red-chesterfield.com',
+      region: f.region || 'us-east-1',
+      roleArn: f.roleArn || 'arn:aws:iam::273233148990:role/yikim-hcp-cli-role',
+      stsCreds: f.stsCreds || './sts.json',
+      oidcBucket: f.oidcBucket || 'yikim-hosting',
+      oidcRegion: f.oidcRegion || 'us-east-1',
+      cpAvailability: f.cpAvailability || 'SingleReplica',
+      infraAvailability: f.infraAvailability || 'SingleReplica',
+      instanceType: f.instanceType || 'm6i.xlarge',
+      storageClass: f.storageClass, cores: f.cores, memory: f.memory, rootVolumeSize: f.rootVolumeSize
+    });
+    rows.forEach(function (r, i) {
+      var cont = i === rows.length - 1 ? '' : ' \\';
+      L.push({ t: 0, p: 0, l: 'cmd',
+        m: (r[0] ? '>   ' + r[0] + ' ' + r[1] : '$ ' + r[1]) + cont });
+    });
+
+    if (plat.id === 'aws') {
+      var id = infraId(n);
+      add(2, 0, 'info', padr('Creating infrastructure', 27) + '{"id": "' + id + '"}');
+      ['control-plane-operator', 'kube-cloud-controller', 'kube-system-cloud-provider',
+       'node-kms-provider', 'oidc-provider-aws-ctrl', 'worker'].forEach(function (role) {
+        add(1, 1, 'info', padr('Created role', 27) + '{"name": "' + id + '-' + role + '"}');
+      });
+      add(1, 1, 'info', padr('Created instance profile', 27) + '{"name": "' + id + '-worker-profile"}');
+      add(2, 1, 'info', padr('Created OIDC provider', 27) + '{"provider": "arn:aws:iam::273233148990:oidc-provider/' +
+        (f.oidcBucket || 'yikim-hosting') + '.s3.' + (f.oidcRegion || 'us-east-1') + '.amazonaws.com/' + id + '"}');
+      add(1, 1, 'info', padr('Created IAM profile', 27) + '{"name": "' + id + '", "region": "' + (f.region || 'us-east-1') + '"}');
+      add(2, 2, 'plain', 'HostedCluster "' + n + '" created on ' + host);
+    } else {
+      add(1, 0, 'info', padr('Validating against hub proxy', 32) + '{"hostingCluster": "' + host + '"}');
+      add(1, 0, 'info', padr('Name available', 32) + '{"namespace": "' + ns + '", "name": "' + n + '"}');
+      add(2, 1, 'info', padr('Creating HostedCluster', 32) + '{"platform": "' + plat.apiType + '"}');
+      add(1, 1, 'info', padr('Creating NodePool', 32) + '{"name": "' + n + '", "replicas": ' + (h.replicas || 2) + '}');
+      add(1, 1, 'plain', 'HostedCluster "' + n + '" created on ' + host);
+    }
+    return L;
+  }
+
+  /* Past lifecycle jobs per hosted cluster, newest first. */
+  var JOBS = {
+    'dev-01': [
+      { id: 'job-20261209-1130', kind: 'upgrade', started: '09 Dec 2026, 11:30', dur: '7m 12s', result: 'Succeeded', by: 'yikim', detail: { from: '4.18.21', to: '4.19.12' } },
+      { id: 'job-20261201-0914', kind: 'create',  started: '01 Dec 2026, 09:14', dur: '58s',    result: 'Succeeded', by: 'kube:admin' }
+    ],
+    'sandbox-02': [
+      { id: 'job-20261217-1042', kind: 'create',  started: '17 Dec 2026, 10:42', dur: '60s',    result: 'Running',   by: 'kube:admin' }
+    ],
+    'ci-03': [
+      { id: 'job-20261214-0330', kind: 'backup',  started: '14 Dec 2026, 03:30', dur: '41s',    result: 'Succeeded', by: 'system:backup', detail: { snapshot: 'snap-20261214-0330' } },
+      { id: 'job-20261105-1612', kind: 'create',  started: '05 Nov 2026, 16:12', dur: '63s',    result: 'Succeeded', by: 'kube:admin' }
+    ],
+    'prod-east': [
+      { id: 'job-20261108-0800', kind: 'create',  started: '08 Nov 2026, 08:00', dur: '71s',    result: 'Succeeded', by: 'kube:admin' }
+    ],
+    'prod-west': [
+      { id: 'job-20261212-1420', kind: 'create',  started: '12 Dec 2026, 14:20', dur: '66s',    result: 'Succeeded', by: 'yikim' }
+    ]
+  };
+
+  var KIND_LABEL = { create: 'Provision', upgrade: 'Upgrade', backup: 'Backup', restore: 'Restore', destroy: 'Destroy' };
+
+  function nowStamp() {
+    var d = new Date();
+    var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return pad(d.getDate()) + ' ' + M[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function recordJob(cluster, kind, dur, detail) {
+    (JOBS[cluster] = JOBS[cluster] || []).unshift({
+      id: 'job-' + Date.now().toString().slice(-10), kind: kind, started: nowStamp(),
+      dur: dur, result: 'Succeeded', by: 'kube:admin', detail: detail || {}
+    });
+  }
+
+  /* Short synthetic logs for non-create jobs, so History rows open something real. */
+  function buildKindLog(kind, h, host, detail) {
+    var n = h.name, ns = h.namespace, t = 0, L = [], d = detail || {};
+    var add = function (dt, phase, lvl, msg) { t += dt; L.push({ t: t, p: phase, l: lvl, m: msg }); };
+    if (kind === 'upgrade') {
+      L.push({ t: 0, p: 0, l: 'cmd', m: '$ hcp from-hub upgrade cluster --hosting-cluster ' + host + ' --name ' + n + ' --to ' + (d.to || h.version) });
+      add(1, 0, 'ok',   'hosting cluster reachable, caller authorized');
+      add(1, 0, 'ok',   'release ' + (d.to || h.version) + ' is newer than ' + (d.from || '—'));
+      add(1, 1, 'info', 'PATCH .../hostedclusters/' + n + '?hostingCluster=' + host);
+      add(1, 1, 'ok',   '      spec.release.image updated');
+      add(2, 2, 'info', 'control plane rolling out ...');
+      add(4, 2, 'ok',   '      kube-apiserver   1/1 ready (new revision)');
+      add(3, 2, 'ok',   '      etcd             1/1 ready');
+      add(3, 3, 'info', 'NodePool ' + n + '-workers rolling nodes');
+      add(5, 3, 'ok',   '      2/2 nodes on ' + (d.to || h.version));
+      add(1, 3, 'ok',   'upgrade complete');
+      return L;
+    }
+    if (kind === 'backup' || kind === 'restore') {
+      var isR = kind === 'restore';
+      L.push({ t: 0, p: 0, l: 'cmd', m: '$ hcp from-hub ' + (isR ? 'restore --snapshot ' + (d.snapshot || 'snap') : 'backup') + ' --cluster ' + n });
+      add(1, 0, 'ok',   'hosting cluster reachable, caller authorized');
+      add(1, 1, 'info', (isR ? 'reading' : 'writing') + ' etcd snapshot for ' + n);
+      add(3, 1, 'ok',   '      etcd ' + (isR ? 'restored' : 'snapshot written') + ' (' + (isR ? d.snapshot : 'snap-' + Date.now().toString().slice(-8)) + ')');
+      add(1, 2, 'info', (isR ? 'reapplying' : 'capturing') + ' HostedCluster and NodePool manifests');
+      add(2, 2, 'ok',   '      hostedcluster/' + n + ' ' + (isR ? 'restored' : 'captured'));
+      add(1, 2, 'ok',   '      nodepool/' + n + '-workers ' + (isR ? 'restored' : 'captured'));
+      if (isR) { add(3, 3, 'warn', 'control plane restarting after restore'); add(4, 3, 'ok', 'control plane available'); }
+      add(1, 3, 'ok',   kind + ' complete');
+      return L;
+    }
+    // destroy
+    L.push({ t: 0, p: 0, l: 'cmd', m: '$ hcp from-hub destroy cluster --hosting-cluster ' + host + ' --name ' + n });
+    add(1, 0, 'ok',   'hosting cluster reachable, caller authorized');
+    add(1, 1, 'info', 'DELETE .../hostedclusters/' + n + '?hostingCluster=' + host);
+    add(1, 1, 'info', 'deleting NodePools for ' + n);
+    add(2, 1, 'ok',   '      nodepool/' + n + '-workers deleted');
+    add(1, 2, 'info', 'listing extra objects with labelSelector ' +
+        'hcp.ocm.io/hosted-cluster=' + n + ',hcp.ocm.io/created-via=hcp-from-hub');
+    if (h.createdVia === 'hub') {
+      add(2, 2, 'ok', '      role/capi-provider-role deleted');
+      add(1, 2, 'ok', '      configmap/' + n + '-ca-bundle deleted');
+      add(1, 2, 'ok', '      secret/' + n + '-pull-secret deleted');
+    } else {
+      add(2, 2, 'warn', '      0 objects matched — this cluster was not created through the hub');
+      add(0, 2, 'warn', '      extra objects on ' + host + ' are left in place');
+    }
+    add(2, 3, 'info', 'deleting HostedCluster ' + n);
+    add(4, 3, 'ok',   '      hostedcluster/' + n + ' deleted from namespace ' + ns);
+    add(1, 3, 'ok',   'destroy complete');
+    return L;
+  }
+
+  function jobStamp(sec) {
+    var base = 10 * 3600 + 42 * 60 + 1 + sec;
+    return pad(Math.floor(base / 3600) % 24) + ':' + pad(Math.floor(base / 60) % 60) + ':' + pad(base % 60);
+  }
+
+  function findHosted(host, name) {
+    var list = HOSTED[host] || [];
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+    return null;
+  }
+
+  function openDetail(name) {
+    stopStream();
+    var h = findHosted(state.hostingCluster, name);
+    if (!h) return;
+    state.detail = name;
+    state.log = buildJobLog(h, state.hostingCluster);
+    var live = h.state === 'Progressing';
+    state.logShown = live ? 1 : state.log.length;
+    state.cp = live ? 0 : 1;
+    state.imp = h.imported === 'Imported' ? 2 : (h.imported === 'Importing' ? 1 : 0);
+    state.postTick = 0;
+    state.follow = true;
+    state.paused = false;
+    state.detailTab = 'log';
+    state.openJob = null;
+    renderHcp();
+    if (live) startStream();
+  }
+
+  function closeDetail() { stopStream(); state.detail = null; renderHcp(); }
+
+  function startStream() {
+    stopStream();
+    state.timer = setInterval(function () {
+      if (state.paused) return;
+      if (state.logShown < state.log.length) { state.logShown += 1; renderDetail(); return; }
+
+      /* The CLI has exited. From here the console is polling the API, not tailing
+         a log: the HyperShift operator brings the control plane up and — only on
+         the hub's own agent — the hypershift-addon imports the cluster. Neither
+         writes to the job log. */
+      state.postTick = (state.postTick || 0) + 1;
+      if (state.postTick % 8) { renderDetail(); return; }   // polling is slower than a log tail
+
+      var h = findHosted(state.hostingCluster, state.detail);
+      if (state.cp < 1) {
+        state.cp = 1;
+        if (h) { h.state = 'Available'; h.nodePools = (h.replicas || 2) + ' / ' + (h.replicas || 2); }
+        renderDetail();
+        return;
+      }
+      /* Auto-import only runs on the local-cluster agent. Anywhere else this
+         stalls at "Not imported" until someone clicks Import to hub. */
+      if (autoImports(state.hostingCluster) && state.imp < 2) {
+        state.imp += 1;
+        if (h) h.imported = IMPORT_STAGES[state.imp].v === 'Imported to hub' ? 'Imported' : 'Importing';
+        renderDetail();
+        return;
+      }
+      stopStream();
+      renderDetail();
+    }, 420);
+  }
+
+  /* The addon's auto-import controller returns early unless the agent it runs on
+     is the hub's own local-cluster agent. */
+  function autoImports(host) {
+    var hc = hostingByName(host);
+    return !!(hc && hc.isHub);
+  }
+
+  /* Manual import: what the addon would have done for you on local-cluster. */
+  function importToHub() {
+    var h = findHosted(state.hostingCluster, state.detail);
+    if (!h || state.cp < 1 || state.imp >= 2) return;
+    state.imp = 1;
+    h.imported = 'Importing';
+    renderDetail();
+    toast('Creating ManagedCluster/' + h.name + ' on the hub.');
+    setTimeout(function () {
+      if (state.detail !== h.name) return;
+      state.imp = 2;
+      h.imported = 'Imported';
+      renderDetail();
+      toast(h.name + ' is imported — it now appears in the Cluster list.');
+    }, 2600);
+  }
+  function stopStream() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+  function renderDetail() {
+    var name = state.detail;
+    var h = findHosted(state.hostingCluster, name);
+    if (!h) { closeDetail(); return; }
+    var lines = state.log.slice(0, state.logShown);
+    var running = state.logShown < state.log.length;
+    var phaseNow = lines.length ? lines[lines.length - 1].p : 0;
+    var elapsed = lines.length ? lines[lines.length - 1].t : 0;
+
+    var st = h.state === 'Available' ? 'ready' : (h.state === 'Degraded' ? 'danger' : 'progress');
+    var head =
+      '<div class="detail-head">' +
+        '<button class="crumb" id="detailBack">&larr; Hosted control planes</button>' +
+        '<div class="detail-title"><h2>' + esc(name) + '</h2>' +
+          '<span class="status ' + STATUS_CLASS[st] + '">' + ICON[st] +
+          '<span class="label" style="color:inherit">' + esc(h.state) + '</span></span></div>' +
+        '<div class="detail-meta">' +
+          '<span class="fact">hosting cluster <b>' + esc(state.hostingCluster) + '</b></span>' +
+          '<span class="fact">namespace <b>' + esc(h.namespace) + '</b></span>' +
+          '<span class="fact">platform <b>' + esc(platformById(h.platform || 'aws').apiType) + '</b></span>' +
+          '<span class="fact">version <b>' + esc(h.version) + '</b></span>' +
+          '<span class="fact">arch <b>' + esc(h.arch) + '</b></span>' +
+          '<span class="fact">node pools <b>' + esc(h.nodePools) + '</b></span>' +
+          (h.createdVia === 'hub' ? '<span class="badge from-hub">from hub</span>' : '<span class="badge">hosting cluster</span>') +
+        '</div>' +
+        '<div class="action-bar">' +
+          '<button class="btn btn-secondary" data-lc="upgrade">Upgrade</button>' +
+          '<button class="btn btn-outline" data-lc="backup">Back up or restore</button>' +
+          '<button class="btn btn-danger" data-lc="destroy">Destroy</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="detail-tabs" role="tablist">' +
+        '<button class="dtab" role="tab" aria-selected="' + (state.detailTab === 'log' ? 'true' : 'false') + '" data-dtab="log">Job log</button>' +
+        '<button class="dtab" role="tab" aria-selected="' + (state.detailTab === 'history' ? 'true' : 'false') + '" data-dtab="history">History<span class="chip" style="margin-left:7px">' + ((JOBS[name] || []).length) + '</span></button>' +
+      '</div>';
+
+    if (state.detailTab === 'history') {
+      var jobs = JOBS[name] || [];
+      $('hcpContent').innerHTML = head +
+        (jobs.length
+          ? '<div class="table-wrap" style="padding:0 24px 8px"><table class="hist-table"><thead><tr>' +
+              '<th>Job</th><th>Action</th><th>Started</th><th>Duration</th><th>Result</th><th>Run by</th></tr></thead><tbody>' +
+            jobs.map(function (j) {
+              var ok = j.result === 'Succeeded';
+              return '<tr data-job="' + esc(j.id) + '"' + (state.openJob === j.id ? ' class="is-open"' : '') + '>' +
+                '<td style="font-family:\'Red Hat Mono\',monospace;font-size:12.5px">' + esc(j.id) + '</td>' +
+                '<td><span class="kind-pill ' + esc(j.kind) + '">' + esc(KIND_LABEL[j.kind] || j.kind) + '</span></td>' +
+                '<td>' + esc(j.started) + '</td><td class="num">' + esc(j.dur) + '</td>' +
+                '<td><span class="status ' + (ok ? 's-ready' : 's-progress') + '">' + (ok ? ICON.ready : ICON.progress) +
+                  '<span class="label" style="color:inherit">' + esc(j.result) + '</span></span></td>' +
+                '<td>' + esc(j.by) + '</td></tr>';
+            }).join('') + '</tbody></table></div>' +
+            (state.openJob ? '<div style="padding:4px 24px 26px">' + jobTerminal(name, true) + '</div>'
+                           : '<p style="padding:4px 24px 26px;color:var(--text-subtle)">Select a job to read its log.</p>')
+          : '<div class="empty"><h3>No lifecycle jobs yet</h3><p>Provisioning, upgrade, backup and destroy jobs run through the hub appear here.</p></div>');
+      return;
+    }
+
+    var plat = platformById(h.platform || 'aws');
+    var phaseHtml = phasesFor(plat).map(function (p, i) {
+      var cls = i < phaseNow ? 'done' : (i === phaseNow ? (running ? 'active' : 'done') : 'pending');
+      var at = null;
+      for (var k = 0; k < lines.length; k++) { if (lines[k].p === i) { at = lines[k].t; break; } }
+      return '<li class="phase ' + cls + '"><span class="ph-dot">' + (cls === 'done' ? '✓' : '') + '</span>' +
+        '<span class="ph-name">' + esc(p) + '</span>' +
+        '<span class="ph-time">' + (at == null ? '—' : jobStamp(at)) + '</span></li>';
+    }).join('');
+
+    /* Everything past the CLI's exit is polled API state, not log output. */
+    var cpStage  = CP_STAGES[running ? 0 : (state.cp || 0)];
+    var impStage = IMPORT_STAGES[running ? 0 : (state.imp || 0)];
+    var cpOk     = !running && state.cp >= 1;
+    var impDone  = !running && state.imp >= 2;
+    var auto     = autoImports(state.hostingCluster);
+
+    var cond = function (label, value, note, ok, busy, extra) {
+      return '<li class="cond ' + (ok ? 'ok' : busy ? 'busy' : 'wait') + '">' +
+        '<span class="cond-dot">' + (ok ? '✓' : '') + '</span>' +
+        '<span class="cond-body"><span class="cond-name">' + esc(label) +
+          ' <b>' + esc(value) + '</b></span>' +
+        '<span class="cond-note">' + esc(note) + '</span>' + (extra || '') + '</span></li>';
+    };
+
+    /* Why the import is or is not happening on its own, and the button when it is not. */
+    var importExtra = '';
+    if (!impDone) {
+      if (auto) {
+        importExtra = '<span class="cond-note">The addon agent on <code>' + esc(state.hostingCluster) +
+          '</code> imports this automatically once the control plane is up.</span>';
+      } else {
+        importExtra = '<span class="cond-note">Auto-import only runs on the hub\'s own ' +
+          '<code>local-cluster</code> agent, so nothing will import <code>' + esc(name) +
+          '</code> for you.</span>';
+      }
+      importExtra += '<span class="cond-act">' +
+        '<button class="btn btn-secondary btn-sm" id="importHub"' +
+          (cpOk && state.imp === 0 ? '' : ' disabled') + '>Import to hub</button>' +
+        '<span class="cond-hint">' +
+          (state.imp === 1 ? 'Import in progress…'
+            : cpOk ? 'Creates the ManagedCluster and KlusterletAddonConfig on the hub.'
+                   : 'Available once the control plane reports Available=True.') +
+        '</span></span>';
+    }
+
+    var postHtml =
+      '<div class="post-panel' + (running ? ' dimmed' : '') + '">' +
+        '<h4>After <code>hcp</code> exits</h4>' +
+        '<p>The CLI returns as soon as the HostedCluster is accepted. It does not wait for the ' +
+          'control plane and prints nothing about the import — these are polled from the API.</p>' +
+        '<ul class="conds">' +
+          cond('Control plane', cpStage.v, cpStage.note, cpOk, !running && !cpOk) +
+          cond('Hub import', impStage.v, impStage.note, impDone, !running && state.imp === 1, importExtra) +
+        '</ul>' +
+        '<p class="post-src">HyperShift operator on ' + esc(state.hostingCluster) +
+          ' · hypershift-addon ' + (auto ? '(auto-import)' : '(auto-import off for this cluster)') + '</p>' +
+      '</div>';
+
+    var body =
+      '<div class="job-wrap">' +
+        '<div class="job-panel">' +
+          '<h3>Provisioning job</h3>' +
+          '<p class="job-sub">job/hcp-create-' + esc(name) + ' · ' +
+            (running ? 'running · ' + elapsed + 's elapsed'
+                     : 'hcp exited after ' + state.log[state.log.length - 1].t + 's') + '</p>' +
+          '<ul class="phases">' + phaseHtml + '</ul>' +
+          postHtml +
+        '</div>' +
+        jobTerminal(name, false) +
+      '</div>';
+
+    $('hcpContent').innerHTML = head + body;
+    if (state.follow) { var p = $('logPane'); if (p) p.scrollTop = p.scrollHeight; }
+  }
+
+  /* Renders the terminal pane. fromHistory reads the selected past job
+     instead of the live stream. */
+  function jobTerminal(name, fromHistory) {
+    var h = findHosted(state.hostingCluster, name);
+    var lines, running = false, label;
+    if (fromHistory) {
+      var job = (JOBS[name] || []).filter(function (j) { return j.id === state.openJob; })[0];
+      if (!job) return '';
+      lines = job.kind === 'create' ? buildJobLog(h, state.hostingCluster)
+                                    : buildKindLog(job.kind, h, state.hostingCluster, job.detail);
+      label = 'hcp ' + job.kind + ' · ' + job.id;
+    } else {
+      lines = state.log.slice(0, state.logShown);
+      running = state.logShown < state.log.length;
+      label = 'hcp create · ' + name;
+    }
+    var last = lines.length ? lines[lines.length - 1].t : 0;
+    var logHtml = lines.map(function (ln) {
+      if (ln.l === 'cmd') return '<div class="log-line cmd"><span class="lm">' + esc(ln.m) + '</span></div>';
+      return '<div class="log-line ' + ln.l + '">' +
+        '<span class="lt">' + jobStamp(ln.t) + '</span>' +
+        '<span class="ll">' + (ln.l === 'plain' ? '' : ln.l.toUpperCase()) + '</span>' +
+        '<span class="lm">' + esc(ln.m) + '</span></div>';
+    }).join('') + (running ? '<div class="log-line"><span class="lt">' + jobStamp(last) +
+        '</span><span class="ll"></span><span class="lm"><span class="log-cursor"></span></span></div>' : '');
+
+    return '<div class="terminal">' +
+        '<div class="terminal-bar">' +
+          '<span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>' +
+          '<span class="tt">' + esc(label) + '</span>' +
+          '<span class="log-tools">' +
+            (running ? '<button class="log-btn" id="logPause">' + (state.paused ? '▶ resume' : '❚❚ pause') + '</button>' : '') +
+            '<button class="log-btn ' + (state.follow ? 'on' : '') + '" id="logFollow">follow</button>' +
+            '<button class="log-btn" id="logCopy">copy</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="log-pane" id="logPane">' + logHtml + '</div>' +
+      '</div>';
+  }
+
+  function alertHtml(kind, icon, title, text) {
+    return '<div class="alert ' + kind + '"><span class="alert-icon">' + icon + '</span>' +
+      '<div><h4>' + title + '</h4><p>' + text + '</p></div></div>';
+  }
+
+  /* ================= lifecycle flows: upgrade, backup/restore, destroy =================
+     Scoped to one hosted cluster, opened from the detail page or a row kebab.
+     Shares the wizard CSS but runs its own small config-driven engine. */
+
+  var RELEASES = ['4.18.21', '4.19.12', '4.20.1', '4.20.1-multi'];
+  var SNAPSHOTS = [
+    { id: 'snap-20261217-0400', when: '4 hours ago' },
+    { id: 'snap-20261216-0400', when: '1 day ago' },
+    { id: 'snap-20261210-0400', when: '7 days ago' }
+  ];
+
+  function verCmp(a, b) {
+    var x = String(a).split('-')[0].split('.').map(Number), y = String(b).split('-')[0].split('.').map(Number);
+    for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); }
+    return 0;
+  }
+
+  var LC_FLOWS = {
+    upgrade: {
+      title: 'Upgrade hosted cluster',
+      sub: 'Moves one hosted cluster to a new release through the hub proxy.',
+      cta: 'Start upgrade',
+      gate: [2, 99],
+      steps: ['Target release', 'Review'],
+      defaults: function (h) { return { to: '4.20.1', force: false }; },
+      body: function (f, h, host) {
+        return '<h3>Target release</h3>' +
+          '<p class="lede">The hub patches <code>spec.release.image</code> on the HostedCluster, then the HyperShift operator rolls the control plane and node pools.</p>' +
+          '<div class="field"><label for="lcTo">Release</label><select id="lcTo" data-k="to">' +
+            RELEASES.map(function (r) { return opt(r, r + (r === h.version ? ' (current)' : ''), f.to); }).join('') +
+          '</select><span class="hint">A <code>-multi</code> release lifts the architecture check.</span></div>' +
+          '<div class="field"><label style="display:flex;gap:9px;align-items:center;font-weight:400">' +
+            '<input type="checkbox" data-k="force" data-bool="1"' + (f.force ? ' checked' : '') + '> ' +
+            'Upgrade even if node pools are mid-rollout</label></div>';
+      },
+      checks: function (f, h, host) {
+        var hc = hostingByName(host), out = [];
+        out.push(hc && hc.available
+          ? { state: 'pass', title: 'Hosting cluster reachable', detail: host + ' — Available=True' }
+          : { state: 'fail', title: 'Hosting cluster not available', detail: 'The hub cannot reach ' + host });
+        var c = verCmp(f.to, h.version);
+        out.push(c > 0
+          ? { state: 'pass', title: 'Release is newer', detail: h.version + ' → ' + f.to }
+          : c === 0
+            ? { state: 'fail', title: 'Already on this release', detail: h.name + ' is already running ' + f.to }
+            : { state: 'fail', title: 'Downgrade not supported', detail: f.to + ' is older than ' + h.version });
+        var multi = /-multi/.test(f.to);
+        out.push(multi || !hc || hc.arch === h.arch
+          ? { state: 'pass', title: 'Architecture compatible', detail: multi ? 'Multi-arch release' : h.arch + ' matches hosting cluster' }
+          : { state: 'fail', title: 'Architecture mismatch', detail: h.arch + ' node pools on a ' + hc.arch + ' hosting cluster' });
+        out.push(h.state === 'Available'
+          ? { state: 'pass', title: 'Control plane healthy', detail: 'Safe to begin a rolling upgrade' }
+          : { state: 'warn', title: 'Control plane is ' + h.state, detail: 'Upgrading now may extend the rollout' });
+        return out;
+      },
+      review: function (f, h, host) {
+        return [['Hosted cluster', h.name], ['Hosting cluster', host],
+                ['Current release', h.version], ['Target release', f.to],
+                ['Node pools', h.nodePools], ['Force', f.force ? 'Yes' : 'No']];
+      },
+      cli: function (f, h, host) {
+        return [['', 'hcp from-hub upgrade cluster'], ['--hosting-cluster', host],
+                ['--name', h.name], ['--to', f.to]].concat(f.force ? [['--force', '']] : []);
+      },
+      run: function (f, h, host) {
+        h.version = String(f.to).replace('-multi', '');
+        recordJob(h.name, 'upgrade', '7m 04s', { from: h.version, to: f.to });
+        return h.name + ' is upgrading to ' + f.to + '.';
+      }
+    },
+
+    backup: {
+      title: 'Back up or restore',
+      sub: 'Snapshots etcd and the HostedCluster and NodePool resources for this cluster.',
+      cta: 'Run',
+      gate: [1, 99, 99],
+      steps: ['Operation', 'Options', 'Review'],
+      defaults: function (h) { return { mode: 'backup', snapshot: SNAPSHOTS[0].id, retention: 14 }; },
+      body: function (f, h, host) {
+        if (state.lcStep === 0) {
+          return '<h3>Operation</h3><p class="lede">Choose what to do with ' + esc(h.name) + '.</p>' +
+            [['backup', 'Back up now', 'Write a new snapshot of etcd and this cluster\u2019s resources'],
+             ['restore', 'Restore a snapshot', 'Roll this cluster back to a stored snapshot']]
+            .map(function (o) {
+              return '<button type="button" class="radio-card ' + (f.mode === o[0] ? 'selected' : '') + '" data-pick="' + o[0] + '" data-k="mode">' +
+                '<span class="rc-main"><span class="rc-name">' + o[1] + '</span>' +
+                '<span class="cell-sub">' + o[2] + '</span></span></button>';
+            }).join('');
+        }
+        if (f.mode === 'restore') {
+          return '<h3>Snapshot</h3><p class="lede">Restoring replaces the current etcd contents. The control plane restarts.</p>' +
+            '<div class="field"><label for="lcSnap">Snapshot</label><select id="lcSnap" data-k="snapshot">' +
+              SNAPSHOTS.map(function (s) { return opt(s.id, s.id + ' — ' + s.when, f.snapshot); }).join('') + '</select></div>';
+        }
+        return '<h3>Options</h3><p class="lede">The snapshot is stored on the hosting cluster\u2019s configured backup target.</p>' +
+          '<div class="field"><label for="lcRet">Retention (days)</label>' +
+          '<input id="lcRet" type="number" min="1" max="90" data-k="retention" value="' + esc(f.retention) + '"></div>';
+      },
+      checks: function (f, h, host) {
+        var hc = hostingByName(host), out = [];
+        out.push(hc && hc.available
+          ? { state: 'pass', title: 'Hosting cluster reachable', detail: host + ' — Available=True' }
+          : { state: 'fail', title: 'Hosting cluster not available', detail: 'The hub cannot reach ' + host });
+        out.push({ state: 'pass', title: 'Operation', detail: f.mode === 'backup' ? 'Back up ' + h.name + ' now' : 'Restore ' + h.name });
+        if (f.mode === 'restore') {
+          out.push(h.state === 'Available'
+            ? { state: 'warn', title: 'Restore is destructive', detail: 'Current etcd state of ' + h.name + ' is replaced by ' + f.snapshot }
+            : { state: 'fail', title: 'Cluster is ' + h.state, detail: 'Restore needs a settled control plane' });
+        } else {
+          out.push(f.retention >= 1 && f.retention <= 90
+            ? { state: 'pass', title: 'Retention valid', detail: f.retention + ' days' }
+            : { state: 'fail', title: 'Retention out of range', detail: 'Choose between 1 and 90 days' });
+          out.push({ state: 'pending', title: 'Estimated size', detail: '~0.24 GiB based on recent backups' });
+        }
+        return out;
+      },
+      review: function (f, h, host) {
+        var rows = [['Hosted cluster', h.name], ['Hosting cluster', host],
+                    ['Operation', f.mode === 'backup' ? 'Back up now' : 'Restore snapshot']];
+        if (f.mode === 'restore') rows.push(['Snapshot', f.snapshot]);
+        else rows.push(['Retention', f.retention + ' days']);
+        return rows;
+      },
+      cli: function (f, h, host) {
+        return f.mode === 'restore'
+          ? [['', 'hcp from-hub restore'], ['--hosting-cluster', host], ['--name', h.name], ['--snapshot', f.snapshot]]
+          : [['', 'hcp from-hub backup'], ['--hosting-cluster', host], ['--name', h.name], ['--retention-days', String(f.retention)]];
+      },
+      run: function (f, h, host) {
+        recordJob(h.name, f.mode, f.mode === 'restore' ? '2m 18s' : '41s', { snapshot: f.snapshot });
+        return f.mode === 'restore' ? 'Restoring ' + h.name + ' from ' + f.snapshot + '.' : 'Backup started for ' + h.name + '.';
+      }
+    },
+
+    destroy: {
+      title: 'Destroy hosted cluster',
+      sub: 'Deletes the HostedCluster, its NodePools and the objects the hub created for it.',
+      cta: 'Destroy cluster',
+      danger: true,
+      gate: [1, 99],
+      steps: ['What gets removed', 'Confirm'],
+      defaults: function (h) { return { typed: '' }; },
+      body: function (f, h, host) {
+        if (state.lcStep === 0) {
+          var hubMade = h.createdVia === 'hub';
+          return '<h3>What gets removed</h3>' +
+            '<p class="lede">The hub deletes children first, then the HostedCluster itself, so a failed run can be retried safely.</p>' +
+            '<div class="danger-box"><h4>Deleted from ' + esc(host) + '</h4>' +
+              '<ul>' +
+                '<li>HostedCluster <code>' + esc(h.namespace) + '/' + esc(h.name) + '</code></li>' +
+                '<li>NodePools for this cluster (' + esc(h.nodePools) + ')</li>' +
+                '<li>Extra objects labelled <code>hcp.ocm.io/hosted-cluster=' + esc(h.name) +
+                  ',hcp.ocm.io/created-via=hcp-from-hub</code></li>' +
+              '</ul></div>' +
+            (hubMade ? '' : alertHtml('warn', ICON.warn, 'This cluster was not created through the hub',
+                'Cleanup is driven by a label selector, so objects without the proxy\u2019s labels are left behind on ' +
+                esc(host) + '. Secrets, roles and config maps created directly on the hosting cluster must be removed there.')) +
+            '<p class="lede">The managed cluster record on the hub is detached separately.</p>';
+        }
+        return '<h3>Confirm</h3>' +
+          '<p class="lede">This cannot be undone. Type <strong>' + esc(h.name) + '</strong> to continue.</p>' +
+          '<div class="field ' + (f.typed && f.typed !== h.name ? 'invalid' : '') + '">' +
+            '<label for="lcTyped">Cluster name</label>' +
+            '<input id="lcTyped" data-k="typed" autocomplete="off" placeholder="' + esc(h.name) + '" value="' + esc(f.typed) + '">' +
+          '</div>';
+      },
+      checks: function (f, h, host) {
+        var hc = hostingByName(host), out = [];
+        out.push(hc && hc.available
+          ? { state: 'pass', title: 'Hosting cluster reachable', detail: host + ' — Available=True' }
+          : { state: 'fail', title: 'Hosting cluster not available', detail: 'Children cannot be cleaned up while ' + host + ' is unreachable' });
+        out.push(h.createdVia === 'hub'
+          ? { state: 'pass', title: 'Created through the hub', detail: 'Extra objects carry the proxy labels and will be removed' }
+          : { state: 'warn', title: 'Created on the hosting cluster', detail: 'No objects match the proxy label selector — extra objects stay behind' });
+        out.push(h.imported === 'Imported'
+          ? { state: 'warn', title: 'Still imported as a managed cluster', detail: h.name + ' should be detached from the hub as well' }
+          : { state: 'pass', title: 'Not imported', detail: 'No managed cluster record to detach' });
+        out.push(f.typed === h.name
+          ? { state: 'pass', title: 'Name confirmed', detail: 'Typed name matches' }
+          : { state: 'fail', title: 'Confirmation required', detail: 'Type ' + h.name + ' exactly to enable the button' });
+        return out;
+      },
+      review: function () { return []; },
+      cli: function (f, h, host) {
+        return [['', 'hcp from-hub destroy cluster'], ['--hosting-cluster', host], ['--name', h.name], ['--namespace', h.namespace]];
+      },
+      run: function (f, h, host) {
+        recordJob(h.name, 'destroy', '12s', {});
+        var list = HOSTED[host] || [];
+        for (var i = 0; i < list.length; i++) { if (list[i].name === h.name) { list.splice(i, 1); break; } }
+        stopStream();
+        state.detail = null;
+        return h.name + ' destroyed on ' + host + '.';
+      }
+    }
+  };
+
+  /* Row kebab: per-cluster lifecycle actions, anchored to the button. */
+  function openRowMenu(btn, name) {
+    closeMenus();
+    var old = $('rowMenu');
+    if (old) old.parentNode.removeChild(old);
+    var wrap = document.createElement('div');
+    wrap.id = 'rowMenu';
+    wrap.className = 'menu right';
+    wrap.style.position = 'fixed';
+    wrap.innerHTML =
+      '<button type="button" data-lc="upgrade" data-lc-cluster="' + esc(name) + '">Upgrade</button>' +
+      '<button type="button" data-lc="backup" data-lc-cluster="' + esc(name) + '">Back up or restore</button>' +
+      '<button type="button" data-rowhist="' + esc(name) + '">View history</button>' +
+      '<div class="sep"></div>' +
+      '<button type="button" data-lc="destroy" data-lc-cluster="' + esc(name) + '" style="color:var(--danger)">Destroy</button>';
+    document.body.appendChild(wrap);
+    var r = btn.getBoundingClientRect();
+    wrap.style.top = (r.bottom + 4) + 'px';
+    wrap.style.left = Math.max(8, r.right - wrap.offsetWidth) + 'px';
+  }
+  function closeRowMenu() { var m = $('rowMenu'); if (m) m.parentNode.removeChild(m); }
+
+  function lcOpen(kind, clusterName) {
+    closeRowMenu();
+    closeWizard();          // only one dialog at a time
+    var host = state.hostingCluster, h = findHosted(host, clusterName);
+    if (!h) return;
+    var flow = LC_FLOWS[kind];
+    state.lcKind = kind;
+    state.lcCluster = clusterName;
+    state.lcStep = 0;
+    state.lcMax = 0;
+    state.lcForm = flow.defaults(h);
+    $('lcTitle').textContent = flow.title;
+    $('lcSub').textContent = flow.sub;
+    $('lcOverlay').hidden = false;
+    lcRender();
+    $('lcDialog').focus();
+  }
+  function lcClose() { $('lcOverlay').hidden = true; }
+
+  function lcRender() {
+    var flow = LC_FLOWS[state.lcKind], host = state.hostingCluster;
+    var h = findHosted(host, state.lcCluster);
+    if (!h) { lcClose(); return; }
+    var f = state.lcForm, checks = flow.checks(f, h, host);
+    var last = state.lcStep === flow.steps.length - 1;
+
+    $('lcSteps').innerHTML = flow.steps.map(function (s, i) {
+      return '<li class="' + (i === state.lcStep ? 'active' : '') + '">' +
+        '<button type="button" data-lcstep="' + i + '"' + (i <= state.lcMax ? '' : ' disabled') + '>' +
+        '<span class="stepno">' + (i + 1) + '</span><span>' + esc(s) + '</span></button></li>';
+    }).join('');
+
+    var main;
+    if (last && flow.review(f, h, host).length) {
+      var blocking = checks.filter(function (c) { return c.state === 'fail'; }).length;
+      main = '<h3>Review</h3><p class="lede">' +
+        (blocking ? 'Resolve the failed checks before continuing.' : 'Checks passed. Review before you continue.') + '</p>' +
+        '<dl class="review-grid">' + flow.review(f, h, host).map(function (r) {
+          return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>';
+        }).join('') + '</dl>' +
+        '<p class="lede" style="margin-bottom:8px">Equivalent CLI</p>' + terminalHtml(flow.cli(f, h, host));
+    } else {
+      main = flow.body(f, h, host);
+      if (last) main += '<p class="lede" style="margin:18px 0 8px">Equivalent CLI</p>' + terminalHtml(flow.cli(f, h, host));
+    }
+    $('lcMain').innerHTML = main;
+
+    $('lcRail').innerHTML = lcRailHtml(checks) ;
+
+    var gate = (flow.gate && flow.gate[state.lcStep] != null) ? flow.gate[state.lcStep] : checks.length;
+    var blocked = checks.slice(0, gate).some(function (c) { return c.state === 'fail'; });
+    $('lcBack').disabled = state.lcStep === 0;
+    var next = $('lcNext');
+    next.textContent = last ? flow.cta : 'Next';
+    next.className = 'btn ' + (last && flow.danger ? 'btn-danger-solid' : 'btn-primary');
+    next.disabled = blocked;
+  }
+
+  function lcRailHtml(checks) {
+    return '<h4>Pre-flight checks</h4><p>Run by the hub before anything is applied.</p>' +
+      checks.map(function (c) {
+        var ic = c.state === 'pass' ? ICON.ready : c.state === 'fail' ? ICON.danger
+               : c.state === 'warn' ? ICON.warn : ICON_PENDING;
+        return '<div class="check ' + c.state + '"><span class="ck-icon">' + ic + '</span>' +
+          '<span class="ck-body"><span class="ck-title">' + esc(c.title) + '</span><br>' +
+          '<span class="ck-detail">' + esc(c.detail) + '</span></span></div>';
+      }).join('');
+  }
+
+  /* ---------------- wizard ---------------- */
+  function openWizard() {
+    state.form = {
+      hostingCluster: state.hostingCluster,
+      name: '',
+      namespace: 'clusters',
+      platform: 'aws',
+      releaseImage: 'quay.io/openshift-release-dev/ocp-release:4.19.12-x86_64',
+      replicas: 2,
+      arch: 'amd64'
+    };
+    applyPlatformDefaults(state.form, 'aws');
+    state.wizStep = 0;
+    state.wizMaxStep = 0;
+    lcClose();              // only one dialog at a time
+    $('wizardOverlay').hidden = false;
+    renderWizard();
+    $('wizardDialog').focus();
+  }
+  function closeWizard() { $('wizardOverlay').hidden = true; }
+
+  function renderWizard() {
+    var checks = computeChecks();
+    var f = state.form;
+    var plat = platformById(f.platform);
+    var steps = wizSteps();
+    state.wizStep = Math.min(state.wizStep, steps.length - 1);
+    state.wizMaxStep = Math.min(state.wizMaxStep, steps.length - 1);
+    var stepId = steps[state.wizStep].id;
+
+    $('wizSteps').innerHTML = steps.map(function (s, i) {
+      var reachable = i <= state.wizMaxStep;
+      return '<li class="' + (i === state.wizStep ? 'active' : '') + '">' +
+        '<button type="button" data-wizstep="' + i + '"' + (reachable ? '' : ' disabled') + '>' +
+        '<span class="stepno">' + (i + 1) + '</span><span>' + s.label + '</span></button></li>';
+    }).join('');
+
+    var html = '';
+    if (stepId === 'host') {
+      html = '<h3>Choose a hosting cluster</h3>' +
+        '<p class="lede">The hub proxies every request to one hosting cluster. Each call carries ' +
+        '<code>?hostingCluster=</code>, so this choice cannot be changed later without starting over.</p>' +
+        HOSTING_CLUSTERS.map(function (h) {
+          var blocked = !h.available || !h.admin;
+          return '<button type="button" class="radio-card ' + (f.hostingCluster === h.name ? 'selected' : '') +
+            (blocked ? ' blocked' : '') + '" data-hosting="' + esc(h.name) + '">' +
+            '<span class="rc-main"><span class="rc-name">' + esc(h.name) + (h.isHub ? ' (hub)' : '') + '</span>' +
+            '<span class="rc-facts">' +
+              '<span class="fact ' + (h.available ? 'ok' : 'bad') + '">' + (h.available ? 'Available' : 'Unavailable') + '</span>' +
+              '<span class="fact">' + esc(h.arch) + '</span>' +
+              '<span class="fact">operator ' + esc(h.operator) + '</span>' +
+              '<span class="fact ' + (h.admin ? '' : 'bad') + '">' + (h.admin ? 'admin' : 'view only') + '</span>' +
+              '<span class="fact">' + ((HOSTED[h.name] || []).length) + ' hosted</span>' +
+              '<span class="fact">platforms <b>' + esc(h.platforms.join(', ')) + '</b></span>' +
+            '</span></span></button>';
+        }).join('');
+    } else if (stepId === 'platform') {
+      var host = hostingByName(f.hostingCluster);
+      html = '<h3>Choose a platform</h3>' +
+        '<p class="lede">The platform decides what a worker node <em>is</em> — an EC2 instance, or a virtual ' +
+        'machine on the hosting cluster — so it changes the rest of this wizard. It is set on ' +
+        '<code>HostedCluster.spec.platform.type</code> and cannot be changed afterwards.</p>' +
+        PLATFORMS.map(function (p) {
+          var planned = p.status === 'planned';
+          var unsupported = !planned && host && host.platforms.indexOf(p.id) === -1;
+          var blocked = planned || unsupported;
+          var note = planned ? 'Planned — not offered from the hub yet'
+                   : unsupported ? 'Not enabled on ' + host.name
+                   : p.desc;
+          return '<button type="button" class="radio-card ' + (f.platform === p.id ? 'selected' : '') +
+            (blocked ? ' blocked' : '') + '" data-platform="' + esc(p.id) + '"' + (blocked ? ' disabled' : '') + '>' +
+            '<span class="rc-main"><span class="rc-name">' + esc(p.label) +
+              ' <span class="chip">' + esc(p.id) + '</span></span>' +
+            '<span class="rc-facts"><span class="fact' + (blocked ? ' bad' : '') + '">' + esc(note) + '</span>' +
+            (blocked ? '' : '<span class="fact">hcp create cluster <b>' + esc(p.cli) + '</b></span>') +
+            '</span></span></button>';
+        }).join('');
+    } else if (stepId === 'details') {
+      var nameBad = checks[3].state === 'fail';
+      html = '<h3>Cluster details</h3>' +
+        '<p class="lede">The name is checked against the hosting cluster as you type, through the proxy\'s ' +
+        '<code>/validate</code> endpoint.</p>' +
+        '<div class="field ' + (nameBad ? 'invalid' : '') + '">' +
+          '<label for="fName">Cluster name</label>' +
+          '<input id="fName" data-form="name" value="' + esc(f.name) + '" placeholder="dev-04" autocomplete="off">' +
+          '<span class="hint">Lowercase letters, digits and hyphens. Must not already exist on ' + esc(f.hostingCluster) + '.</span>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="fNs">Namespace</label>' +
+            '<input id="fNs" data-form="namespace" value="' + esc(f.namespace) + '"></div>' +
+          '<div class="field"><label>Platform</label>' +
+            '<div class="static-field">' + esc(plat.label) + ' <span class="chip">' + esc(plat.id) + '</span></div>' +
+            '<span class="hint">Set on the previous step.</span></div>' +
+        '</div>' +
+        '<div class="field"><label for="fRelease">Release image</label>' +
+          '<input id="fRelease" data-form="releaseImage" value="' + esc(f.releaseImage) + '">' +
+          '<span class="hint">An image tagged <code>-multi</code> lifts the architecture check.</span></div>' +
+        groupedFields(plat.detail, f, plat.label + ' settings');
+    } else if (stepId === 'nodepool') {
+      var archBad = checks[4].state === 'fail';
+      html = '<h3>Node pool</h3>' +
+        '<p class="lede">One NodePool is created with the hosted cluster. Its architecture must match the ' +
+        'hosting cluster unless the release image is multi-arch.</p>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="fReplicas">Replicas</label>' +
+            '<input id="fReplicas" type="number" min="0" max="50" data-form="replicas" value="' + esc(f.replicas) + '"></div>' +
+          '<div class="field ' + (archBad ? 'invalid' : '') + '"><label for="fArch">Architecture</label>' +
+            '<select id="fArch" data-form="arch">' + opt('amd64', 'amd64', f.arch) + opt('arm64', 'arm64', f.arch) + '</select></div>' +
+        '</div>' +
+        ((plat.nodePool || []).length
+          ? groupedFields(plat.nodePool, f, plat.label + ' node settings')
+          : '<p class="lede">' + esc(plat.label) + ' takes no extra node settings.</p>');
+    } else {
+      var blocking = checks.filter(function (c) { return c.state === 'fail'; }).length;
+      var platRows = (plat.detail || []).map(function (fld) {
+        return '<dt>' + esc(fld.label) + '</dt><dd>' + esc(f[fld.key]) + '</dd>';
+      }).join('');
+      var nodeRow = plat.noNodePool
+        ? '<dt>Node pool</dt><dd>None — control plane only</dd>'
+        : '<dt>Node pool</dt><dd>' + esc(f.replicas) + ' × ' + esc(f.arch) +
+            (plat.nodePool || []).map(function (fld) {
+              return ' · ' + esc(fld.label) + ' ' + esc(f[fld.key]);
+            }).join('') + '</dd>';
+      html = '<h3>Review</h3>' +
+        '<p class="lede">' + (blocking
+          ? 'Resolve the failed pre-flight checks before creating.'
+          : 'All pre-flight checks passed. Creating posts the HostedCluster to the hosting cluster through the hub.') + '</p>' +
+        '<dl class="review-grid">' +
+          '<dt>Hosting cluster</dt><dd>' + esc(f.hostingCluster) + '</dd>' +
+          '<dt>Name</dt><dd>' + esc(f.name || '—') + '</dd>' +
+          '<dt>Namespace</dt><dd>' + esc(f.namespace) + '</dd>' +
+          '<dt>Platform</dt><dd>' + esc(plat.label) + ' <span class="chip">' + esc(plat.id) + '</span></dd>' +
+          platRows +
+          '<dt>Release image</dt><dd>' + esc(f.releaseImage) + '</dd>' +
+          nodeRow +
+          '<dt>Label stamped</dt><dd><span class="chip">hcp.ocm.io/created-via=hcp-from-hub</span></dd>' +
+        '</dl>' +
+        '<p class="lede" style="margin-bottom:8px">Equivalent CLI</p>' +
+        terminalHtml(cliRows(f));
+    }
+    $('wizBody').innerHTML = html;
+    $('wizPreflight').innerHTML = preflightHtml(checks, f);
+
+    var last = state.wizStep === steps.length - 1;
+    var canAdvance = checksOk(checks, stepGate());
+    $('wizBack').disabled = state.wizStep === 0;
+    var next = $('wizNext');
+    next.textContent = last ? 'Create' : 'Next';
+    next.disabled = !canAdvance;
+  }
+
+  /* Platform fields, split into subheads by their optional `group`. */
+  function groupedFields(fields, f, firstHeading) {
+    if (!fields || !fields.length) return '';
+    var order = [], buckets = {};
+    fields.forEach(function (fld) {
+      var g = fld.group || firstHeading;
+      if (!buckets[g]) { buckets[g] = []; order.push(g); }
+      buckets[g].push(fld);
+    });
+    return order.map(function (g) {
+      return '<h4 class="sub-h">' + esc(g) + '</h4><div class="field-row">' +
+        buckets[g].map(function (fld) { return fieldHtml(fld, f); }).join('') + '</div>';
+    }).join('');
+  }
+
+  /* One form control, built from a platform field spec. */
+  function fieldHtml(fld, f) {
+    var id = 'fx_' + fld.key, v = f[fld.key] === undefined ? '' : f[fld.key], input;
+    if (fld.type === 'select') {
+      input = '<select id="' + id + '" data-form="' + esc(fld.key) + '">' +
+        fld.options.map(function (o) { return opt(o, o, String(v)); }).join('') + '</select>';
+    } else if (fld.type === 'number') {
+      input = '<input id="' + id + '" type="number" data-form="' + esc(fld.key) + '"' +
+        (fld.min !== undefined ? ' min="' + fld.min + '"' : '') +
+        (fld.max !== undefined ? ' max="' + fld.max + '"' : '') +
+        ' value="' + esc(v) + '">';
+    } else {
+      input = '<input id="' + id + '" data-form="' + esc(fld.key) + '" value="' + esc(v) + '" autocomplete="off">';
+    }
+    return '<div class="field"><label for="' + id + '">' + esc(fld.label) + '</label>' + input +
+      '<span class="hint">' + (fld.flag ? '<code>' + esc(fld.flag) + '</code>'
+        : 'Set on <code>NodePool.spec.platform</code> — no CLI flag') + '</span></div>';
+  }
+
+  /* Writes a form value, honouring the field spec's type. */
+  function setFormValue(key, raw) {
+    if (key === 'replicas') { state.form.replicas = parseInt(raw, 10) || 0; return; }
+    var flds = platformFields(state.form.platform);
+    for (var i = 0; i < flds.length; i++) {
+      if (flds[i].key === key) {
+        state.form[key] = flds[i].type === 'number' ? (parseInt(raw, 10) || 0) : raw;
+        return;
+      }
+    }
+    state.form[key] = raw;
+  }
+
+  /* The CLI the wizard is equivalent to, assembled from the platform registry. */
+  function cliRows(f) {
+    var p = platformById(f.platform);
+    var rows = [['', 'hcp from-hub create ' + p.cli],
+      ['--hosting-cluster', f.hostingCluster],
+      ['--name', f.name || '<name>'],
+      ['--namespace', f.namespace]];
+    (p.detail || []).forEach(function (fld) {
+      if (fld.flag && f[fld.key] !== undefined && f[fld.key] !== '') rows.push([fld.flag, String(f[fld.key])]);
+    });
+    rows.push(['--release-image', f.releaseImage]);
+    if (!p.noNodePool) {
+      rows.push(['--node-pool-replicas', String(f.replicas)]);
+      (p.nodePool || []).forEach(function (fld) {
+        if (fld.flag && f[fld.key] !== undefined && f[fld.key] !== '') rows.push([fld.flag, String(f[fld.key])]);
+      });
+      rows.push(['--arch', f.arch]);
+    }
+    return rows;
+  }
+
+  function preflightHtml(checks, f) {
+    return '<h4>Pre-flight checks</h4><p>Run by the hub before the HostedCluster is created.</p>' +
+      checks.map(function (c) {
+        var ic = c.state === 'pass' ? ICON.ready : c.state === 'fail' ? ICON.danger
+               : c.state === 'warn' ? ICON.warn : ICON_PENDING;
+        return '<div class="check ' + c.state + '"><span class="ck-icon">' + ic + '</span>' +
+          '<span class="ck-body"><span class="ck-title">' + esc(c.title) + '</span><br>' +
+          '<span class="ck-detail">' + esc(c.detail) + '</span></span></div>';
+      }).join('') +
+      '<div class="endpoint">GET /apis/hcp.ocm.io/v1alpha1/namespaces/' + esc(f.namespace) +
+        '/hostedclusters/' + esc(f.name || '{name}') + '/validate?hostingCluster=' + esc(f.hostingCluster) +
+        '&amp;platform=' + esc(f.platform) + '&amp;arch=' + esc(f.arch) + '</div>';
+  }
+
+  /* Renders a terminal pane. Rows are [flag, value]; the first row is the command. */
+  function terminalHtml(rows) {
+    var body = rows.map(function (r, i) {
+      var last = i === rows.length - 1;
+      var cont = last ? '' : ' <span class="cont">\\</span>';
+      if (!r[0]) return '<span class="prompt">$</span> ' + esc(r[1]) + cont;
+      return '  <span class="flag">' + esc(r[0]) + '</span> ' + esc(r[1]) + cont;
+    }).join('\n');
+    return '<div class="terminal">' +
+      '<div class="terminal-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>' +
+      '<span class="tt">hcp — from-hub</span></div>' +
+      '<pre class="code-block">' + body + '</pre></div>';
+  }
+
+  function opt(value, label, current) {
+    return '<option value="' + esc(value) + '"' + (value === current ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }
+
+  function createHostedCluster() {
+    var f = state.form;
+    var plat = platformById(f.platform);
+    (HOSTED[f.hostingCluster] = HOSTED[f.hostingCluster] || []).push({
+      name: f.name, namespace: f.namespace, version: (f.releaseImage.match(/(\d+\.\d+\.\d+)/) || [, '4.19.12'])[1],
+      arch: f.arch, platform: f.platform, state: 'Progressing',
+      nodePools: plat.noNodePool ? '—' : '0 / ' + f.replicas,
+      createdVia: 'hub', imported: 'Not imported', replicas: plat.noNodePool ? 0 : f.replicas,
+      form: JSON.parse(JSON.stringify(f))   // so the job log replays the real invocation
+    });
+    state.hostingCluster = f.hostingCluster;
+    closeWizard();
+    openDetail(f.name);
+    toast('HostedCluster "' + f.name + '" created on ' + f.hostingCluster + ' through the hub proxy.');
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------------- menus ---------------- */
+  function closeMenus(except) {
+    document.querySelectorAll('.menu').forEach(function (m) {
+      if (m === except) return;
+      m.hidden = true;
+      var trigger = document.querySelector('[data-menu="' + m.id + '"]');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('[data-menu]');
+    if (trigger) {
+      var menu = $(trigger.getAttribute('data-menu'));
+      var open = menu.hidden;
+      closeMenus(menu);
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      e.preventDefault();
+      return;
+    }
+    if (!e.target.closest('.menu')) { closeMenus(); }
+    if (!e.target.closest('#rowMenu') && !e.target.closest('[data-kebab]')) closeRowMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+
+  /* ---------------- global delegated clicks ---------------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+
+    var toastEl = t.closest('[data-toast]');
+    if (toastEl) { e.preventDefault(); toast(toastEl.getAttribute('data-toast')); closeMenus(); return; }
+
+    var more = t.closest('[data-more]');
+    if (more) {
+      var key = more.getAttribute('data-more');
+      state.expandedLabels[key] = !state.expandedLabels[key];
+      render();
+      return;
+    }
+
+    var hcLink = t.closest('[data-hc]');
+    if (hcLink) { e.preventDefault(); openDetail(hcLink.getAttribute('data-hc')); return; }
+
+    if (t.closest('#detailBack')) { closeDetail(); return; }
+    if (t.closest('#logPause'))  { state.paused = !state.paused; renderDetail(); return; }
+    if (t.closest('#logFollow')) { state.follow = !state.follow; renderDetail(); return; }
+    if (t.closest('#logCopy')) {
+      var text = state.log.slice(0, state.logShown).map(function (l) {
+        return l.l === 'cmd' ? l.m : jobStamp(l.t) + '  ' + l.l.toUpperCase() + '  ' + l.m;
+      }).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Job log copied.'); },
+                                                 function () { toast('Could not copy. Select the text instead.'); });
+      } else { toast('Could not copy. Select the text instead.'); }
+      return;
+    }
+
+    var kebab = t.closest('[data-kebab]');
+    if (kebab) {
+      var kn = kebab.getAttribute('data-kebab');
+      if (findHosted(state.hostingCluster, kn)) { openRowMenu(kebab, kn); }
+      else { toast('Row actions for ' + kn + ' are a mock in this POC.'); }
+      return;
+    }
+
+    var lcBtn = t.closest('[data-lc]');
+    if (lcBtn) { lcOpen(lcBtn.getAttribute('data-lc'), lcBtn.getAttribute('data-lc-cluster') || state.detail); return; }
+
+    var rowHist = t.closest('[data-rowhist]');
+    if (rowHist) {
+      var rn = rowHist.getAttribute('data-rowhist');
+      closeRowMenu();
+      openDetail(rn);
+      state.detailTab = 'history';
+      renderDetail();
+      return;
+    }
+
+    var dtab = t.closest('[data-dtab]');
+    if (dtab) { state.detailTab = dtab.getAttribute('data-dtab'); renderDetail(); return; }
+
+    var jobRow = t.closest('[data-job]');
+    if (jobRow) {
+      var jid = jobRow.getAttribute('data-job');
+      state.openJob = state.openJob === jid ? null : jid;
+      renderDetail();
+      return;
+    }
+
+    var lcStepBtn = t.closest('[data-lcstep]');
+    if (lcStepBtn && !lcStepBtn.disabled) { state.lcStep = parseInt(lcStepBtn.getAttribute('data-lcstep'), 10); lcRender(); return; }
+
+    var pickBtn = t.closest('#lcMain [data-pick]');
+    if (pickBtn) { state.lcForm[pickBtn.getAttribute('data-k')] = pickBtn.getAttribute('data-pick'); lcRender(); return; }
+
+    var chipX = t.closest('[data-chip-group]');
+    if (chipX) {
+      var g = chipX.getAttribute('data-chip-group'), v = chipX.getAttribute('data-chip-value');
+      state.filters[g] = state.filters[g].filter(function (x) { return x !== v; });
+      syncFilterCheckboxes();
+      state.page = 1;
+      render();
+      return;
+    }
+
+    if (t.id === 'chipClear' || t.id === 'clearFiltersBtn') { clearAll(); return; }
+
+    var selOpt = t.closest('[data-select]');
+    if (selOpt) {
+      var mode = selOpt.getAttribute('data-select');
+      if (mode === 'none') state.selected = Object.create(null);
+      if (mode === 'page') pageRows(sorted(filtered())).forEach(function (c) { state.selected[c.name] = true; });
+      if (mode === 'all') filtered().forEach(function (c) { state.selected[c.name] = true; });
+      closeMenus();
+      render();
+      return;
+    }
+
+    var bulk = t.closest('[data-bulk]');
+    if (bulk) {
+      var n = Object.keys(state.selected).length;
+      toast(bulk.getAttribute('data-bulk') + ' — ' + n + (n === 1 ? ' cluster' : ' clusters') + ' selected. Mock only.');
+      closeMenus();
+      return;
+    }
+
+    var pp = t.closest('[data-perpage]');
+    if (pp) {
+      state.perPage = parseInt(pp.getAttribute('data-perpage'), 10);
+      state.page = 1;
+      closeMenus();
+      render();
+      return;
+    }
+
+    var th = t.closest('th.sortable');
+    if (th) {
+      var k = th.getAttribute('data-sort');
+      if (state.sortKey === k) state.sortDir *= -1; else { state.sortKey = k; state.sortDir = 1; }
+      render();
+      return;
+    }
+
+    var tab = t.closest('.tab');
+    if (tab) {
+      document.querySelectorAll('.tab').forEach(function (b) {
+        var on = b === tab;
+        b.setAttribute('aria-selected', String(on));
+        $('panel-' + b.getAttribute('data-tab')).hidden = !on;
+      });
+      if (tab.getAttribute('data-tab') === 'hcp') renderHcp(); else { stopStream(); state.detail = null; }
+      return;
+    }
+
+    var hostingCard = t.closest('[data-hosting]');
+    if (hostingCard) {
+      state.form.hostingCluster = hostingCard.getAttribute('data-hosting');
+      renderWizard();
+      return;
+    }
+
+    if (t.closest('#importHub')) { importToHub(); return; }
+
+    var platformCard = t.closest('[data-platform]');
+    if (platformCard && !platformCard.disabled) {
+      state.form.platform = platformCard.getAttribute('data-platform');
+      applyPlatformDefaults(state.form, state.form.platform);
+      renderWizard();
+      return;
+    }
+
+    var wizStepBtn = t.closest('[data-wizstep]');
+    if (wizStepBtn && !wizStepBtn.disabled) {
+      state.wizStep = parseInt(wizStepBtn.getAttribute('data-wizstep'), 10);
+      renderWizard();
+      return;
+    }
+
+    var navGroup = t.closest('[data-nav-group]');
+    if (navGroup) {
+      var list = $(navGroup.getAttribute('data-nav-group'));
+      var expanded = navGroup.getAttribute('aria-expanded') === 'true';
+      navGroup.setAttribute('aria-expanded', String(!expanded));
+      list.hidden = expanded;
+      return;
+    }
+  });
+
+  /* wizard form inputs — live, so the pre-flight rail reacts as you type */
+  document.addEventListener('input', function (e) {
+    var field = e.target.closest('[data-form]');
+    if (!field) return;
+    var key = field.getAttribute('data-form');
+    setFormValue(key, field.value);
+    // Re-render only the rail and footer so the caret stays put while typing.
+    var checks = computeChecks();
+    $('wizPreflight').innerHTML = preflightHtml(checks, state.form);
+    $('wizNext').disabled = !checksOk(checks, stepGate());
+    var nameField = $('fName') && $('fName').closest('.field');
+    if (nameField) nameField.classList.toggle('invalid', checks[3].state === 'fail');
+    var archField = $('fArch') && $('fArch').closest('.field');
+    if (archField) archField.classList.toggle('invalid', checks[4].state === 'fail');
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+
+    if (t.id === 'hostingSelect') { stopStream(); state.detail = null; state.hostingCluster = t.value; renderHcp(); return; }
+    if (t.hasAttribute && t.hasAttribute('data-form')) {
+      setFormValue(t.getAttribute('data-form'), t.value);
+      renderWizard();
+      return;
+    }
+
+    if (t.id === 'selectAll') {
+      var visible = pageRows(sorted(filtered()));
+      visible.forEach(function (c) {
+        if (t.checked) state.selected[c.name] = true; else delete state.selected[c.name];
+      });
+      render();
+      return;
+    }
+    if (t.hasAttribute('data-row')) {
+      var name = t.getAttribute('data-row');
+      if (t.checked) state.selected[name] = true; else delete state.selected[name];
+      render();
+      return;
+    }
+    if (t.hasAttribute('data-filter')) {
+      var group = t.getAttribute('data-filter'), value = t.value;
+      var arr = state.filters[group];
+      if (t.checked) { if (arr.indexOf(value) === -1) arr.push(value); }
+      else state.filters[group] = arr.filter(function (x) { return x !== value; });
+      state.page = 1;
+      render();
+      return;
+    }
+  });
+
+  function syncFilterCheckboxes() {
+    document.querySelectorAll('[data-filter]').forEach(function (cb) {
+      cb.checked = state.filters[cb.getAttribute('data-filter')].indexOf(cb.value) !== -1;
+    });
+  }
+  function clearAll() {
+    state.filters = { status: [], controlPlane: [], infra: [], label: [] };
+    state.search = '';
+    $('searchInput').value = '';
+    syncFilterCheckboxes();
+    state.page = 1;
+    render();
+  }
+
+  /* ---------------- individual controls ---------------- */
+  $('searchInput').addEventListener('input', function () {
+    state.search = this.value;
+    state.page = 1;
+    render();
+  });
+  ['topPrev', 'footPrev'].forEach(function (id) {
+    $(id).addEventListener('click', function () { state.page = Math.max(1, state.page - 1); render(); });
+  });
+  ['topNext', 'footNext'].forEach(function (id) {
+    $(id).addEventListener('click', function () { state.page += 1; render(); });
+  });
+  $('footFirst').addEventListener('click', function () { state.page = 1; render(); });
+  $('footLast').addEventListener('click', function () {
+    state.page = Math.max(1, Math.ceil(filtered().length / state.perPage));
+    render();
+  });
+  $('pageInput').addEventListener('change', function () {
+    var total = Math.max(1, Math.ceil(filtered().length / state.perPage));
+    var v = parseInt(this.value, 10);
+    state.page = isNaN(v) ? 1 : Math.min(Math.max(1, v), total);
+    render();
+  });
+
+  $('viewToggle').addEventListener('click', function () {
+    state.view = state.view === 'table' ? 'stack' : 'table';
+    this.setAttribute('aria-label', state.view === 'table' ? 'Switch to card view' : 'Switch to table view');
+    render();
+  });
+
+  $('openWizard').addEventListener('click', openWizard);
+  $('wizClose').addEventListener('click', closeWizard);
+  $('wizCancel').addEventListener('click', closeWizard);
+  $('wizardOverlay').addEventListener('mousedown', function (e) {
+    if (e.target === this) closeWizard();
+  });
+  $('wizBack').addEventListener('click', function () {
+    state.wizStep = Math.max(0, state.wizStep - 1);
+    renderWizard();
+  });
+  $('wizNext').addEventListener('click', function () {
+    if (state.wizStep === wizSteps().length - 1) { createHostedCluster(); return; }
+    state.wizStep += 1;
+    state.wizMaxStep = Math.max(state.wizMaxStep, state.wizStep);
+    renderWizard();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('wizardOverlay').hidden) closeWizard();
+  });
+
+  $('lcClose').addEventListener('click', lcClose);
+  $('lcCancel').addEventListener('click', lcClose);
+  $('lcOverlay').addEventListener('mousedown', function (e) { if (e.target === this) lcClose(); });
+  $('lcBack').addEventListener('click', function () { state.lcStep = Math.max(0, state.lcStep - 1); lcRender(); });
+  $('lcNext').addEventListener('click', function () {
+    var flow = LC_FLOWS[state.lcKind];
+    if (state.lcStep === flow.steps.length - 1) {
+      var h = findHosted(state.hostingCluster, state.lcCluster);
+      var msg = flow.run(state.lcForm, h, state.hostingCluster);
+      lcClose();
+      renderHcp();
+      toast(msg);
+      return;
+    }
+    state.lcStep += 1;
+    state.lcMax = Math.max(state.lcMax, state.lcStep);
+    lcRender();
+  });
+  $('lcMain').addEventListener('input', function (e) {
+    var el = e.target.closest('[data-k]');
+    if (!el || el.tagName === 'SELECT' || el.type === 'checkbox') return;
+    state.lcForm[el.getAttribute('data-k')] = el.type === 'number' ? (parseInt(el.value, 10) || 0) : el.value;
+    var flow = LC_FLOWS[state.lcKind], h = findHosted(state.hostingCluster, state.lcCluster);
+    var checks = flow.checks(state.lcForm, h, state.hostingCluster);
+    $('lcRail').innerHTML = lcRailHtml(checks);
+    var gate = (flow.gate && flow.gate[state.lcStep] != null) ? flow.gate[state.lcStep] : checks.length;
+    $('lcNext').disabled = checks.slice(0, gate).some(function (c) { return c.state === 'fail'; });
+  });
+  $('lcMain').addEventListener('change', function (e) {
+    var el = e.target.closest('[data-k]');
+    if (!el) return;
+    var k = el.getAttribute('data-k');
+    if (el.getAttribute('data-bool')) state.lcForm[k] = el.checked;
+    else if (el.type !== 'text') state.lcForm[k] = el.type === 'number' ? (parseInt(el.value, 10) || 0) : el.value;
+    else return;
+    lcRender();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('lcOverlay').hidden) lcClose();
+  });
+
+  $('navToggle').addEventListener('click', function () {
+    var nav = $('sidenav');
+    nav.hidden = !nav.hidden;
+    this.setAttribute('aria-expanded', String(!nav.hidden));
+  });
+
+  $('themeToggle').addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) {
+      document.documentElement.removeAttribute('data-theme');
+      this.textContent = 'Switch to dark theme';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      this.textContent = 'Switch to light theme';
+    }
+    closeMenus();
+  });
+
+  window.matchMedia('(max-width: 900px)').addEventListener('change', function (e) {
+    $('sidenav').hidden = e.matches;
+    $('navToggle').setAttribute('aria-expanded', String(!e.matches));
+  });
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    $('sidenav').hidden = true;
+    $('navToggle').setAttribute('aria-expanded', 'false');
+  }
+
+  render();
+  renderHcp();
+})();
+</script>
+</body>
+</html>
