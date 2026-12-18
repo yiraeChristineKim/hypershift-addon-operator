@@ -496,6 +496,67 @@ table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font
 .btn-danger-solid:hover { background: #8e2d09; border-color: #8e2d09; }
 .btn-danger-solid[disabled] { background: var(--border); border-color: var(--border); color: var(--text-disabled); }
 
+/* Hosted clusters / History — two views of the same hosting cluster. */
+.subnav { display: flex; gap: 0; margin: 0 24px; border-bottom: 1px solid var(--border); }
+.subtab {
+  position: relative; padding: 10px 14px; border: 0; background: none;
+  color: var(--text-muted); font-size: 14px; cursor: pointer;
+}
+.subtab:hover { color: var(--text); }
+.subtab.on { color: var(--text); font-weight: 500; }
+.subtab.on::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px;
+  height: 3px; border-radius: 2px 2px 0 0; background: var(--brand-red);
+}
+.hist-filter {
+  display: flex; align-items: center; gap: 8px; margin: 14px 24px 0;
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 20px;
+  width: fit-content; font-size: 13px; background: var(--surface-sunken);
+}
+.chip-x {
+  border: 0; background: none; cursor: pointer; color: var(--text-muted);
+  font-size: 12px; line-height: 1; padding: 2px 4px;
+}
+.chip-x:hover { color: var(--text); }
+.hist-table td.mono { font-family: "Red Hat Mono", ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.hist-table .col-x { width: 28px; padding-right: 0; }
+.hist-table .cell-strong { font-weight: 600; }
+.hist-table .cell-sub { font-size: 12px; color: var(--text-subtle); margin-top: 2px; }
+.row-caret {
+  display: inline-block; color: var(--text-muted); font-size: 11px;
+  transition: transform .15s; transform-origin: 45% 50%;
+}
+.row-caret.open { transform: rotate(90deg); }
+/* The log expands in a row of its own, directly beneath the job it belongs to. */
+.hist-table tr.job-detail { cursor: default; }
+.hist-table tr.job-detail:hover { background: none; }
+.hist-table tr.job-detail > td {
+  padding: 0 12px 16px; border-bottom: 1px solid var(--border); background: var(--selected);
+}
+
+/* Platform, styled as a type indicator the way the Maestro dashboard does it. */
+.plat-pill {
+  display: inline-block; padding: 2px 9px; border-radius: 12px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: var(--chip-bg); color: var(--text-muted);
+}
+.plat-pill.aws       { background: rgba(255, 153, 0, .14);  color: #b36b00; }
+.plat-pill.kubevirt  { background: rgba(0, 150, 255, .14);  color: #0063a8; }
+.plat-pill.azure     { background: rgba(0, 120, 212, .14);  color: #005a9e; }
+.plat-pill.gcp       { background: rgba(52, 168, 83, .14);  color: #1d6f35; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plat-pill.aws      { color: #ffb84d; }
+  :root:not([data-theme="light"]) .plat-pill.kubevirt { color: #6cc0ff; }
+  :root:not([data-theme="light"]) .plat-pill.azure    { color: #6cb6ff; }
+  :root:not([data-theme="light"]) .plat-pill.gcp      { color: #7ee2a0; }
+}
+:root[data-theme="dark"] .plat-pill.aws      { color: #ffb84d; }
+:root[data-theme="dark"] .plat-pill.kubevirt { color: #6cc0ff; }
+:root[data-theme="dark"] .plat-pill.azure    { color: #6cb6ff; }
+:root[data-theme="dark"] .plat-pill.gcp      { color: #7ee2a0; }
+.btn-link { border: 0; background: none; color: var(--link); padding: 0 6px; }
+.btn-link:hover { text-decoration: underline; }
+
 .detail-tabs { display: flex; gap: 0; margin: 18px 24px 0; border-bottom: 1px solid var(--border); }
 .dtab { position: relative; padding: 9px 14px; border: 0; background: none; color: var(--text-muted); font-size: 14px; cursor: pointer; }
 .dtab:hover { color: var(--text); }
@@ -565,36 +626,77 @@ table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font
 .cond .cond-hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--text-subtle); }
 .btn-sm { height: 28px; padding: 0 12px; font-size: 13px; }
 
-.log-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* ---- LogViewer ----------------------------------------------------------
+   Follows the console's pod-log view (Search/Details/LogsPage.tsx), which is a
+   PatternFly LogViewer with theme="dark":
+     · toolbar ABOVE the window, on the page background, space-between,
+       link-style actions separated by "|"
+     · a dark header strip INSIDE the window, 36px items divided by #4f5255
+     · body on BackgroundColor--dark-100 #151515, Color--light-100 #e0e0e0,
+       monospace at FontSize--sm, with a line-number index column
+     · a "Jump to the bottom" footer button
+   Values are the resolved PatternFly tokens, so it matches without PF loaded. */
+.log-toolbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  margin-bottom: 5px; padding: 0 10px;
+  background: var(--surface);
+}
+.log-toolbar-group { display: flex; align-items: center; padding: 5px 0; }
+.log-sep { margin: 0 10px; color: var(--border); }
 .log-btn {
-  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
-  border: 1px solid var(--term-border); border-radius: 4px; background: transparent;
-  color: var(--term-dim); font-size: 11.5px; cursor: pointer;
-  font-family: "Red Hat Mono", ui-monospace, Menlo, monospace;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--link); font-size: 14px;
 }
-.log-btn:hover { color: var(--term-fg); border-color: #4a5159; }
-.log-btn.on { color: #3fb950; border-color: #2d5f36; }
+.log-btn:hover { text-decoration: underline; }
+.log-btn.on { font-weight: 600; }
+.log-btn[disabled] { color: var(--text-disabled); cursor: default; text-decoration: none; }
+.log-check { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+.log-window {
+  border: 1px solid var(--border); border-radius: 4px; overflow: hidden;
+  background: #151515;
+}
+.log-window-header {
+  display: flex; align-items: center; flex-wrap: wrap;
+  color: #f5f5f5; background: #3c3f42; font-size: 14px;
+}
+.log-window-header .lh-item {
+  display: flex; align-items: center; height: 36px;
+  padding: 8px 10px 5px; border-right: 1px solid #4f5255;
+}
+.log-window-header .lh-label { padding-right: .5rem; margin: 0; color: #aaabac; }
 .log-pane {
-  max-height: 380px; min-height: 220px; overflow: auto; padding: 12px 16px;
-  background: var(--term-bg); color: var(--term-fg);
+  max-height: 600px; min-height: 220px; overflow: auto;
+  padding: 8px 0; background: #151515; color: #e0e0e0;
   font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px; line-height: 1.65;
+  font-size: 14px; line-height: 1.5;
 }
-.log-line { display: flex; gap: 10px; white-space: pre-wrap; word-break: break-word; }
-.log-line .lt { color: #6e7681; flex: none; }
+.log-line { display: flex; padding-right: 16px; }
+.log-line .li {
+  flex: none; width: 4.0625rem; padding-right: 24px; text-align: right;
+  color: #aaabac; user-select: none;
+}
+.log-line .lb { min-width: 0; display: flex; gap: 10px; }
+.log-pane.wrap .lb { white-space: pre-wrap; word-break: break-word; }
+.log-pane:not(.wrap) .lb { white-space: pre; }
+.log-line .lt { color: #aaabac; flex: none; }
 .log-line .ll { flex: none; width: 42px; }
-.log-line.info .ll { color: #58a6ff; }
-.log-line.warn .ll { color: #d29922; }
+.log-line.info .ll { color: #73bcf7; }
+.log-line.warn .ll { color: #f0ab00; }
 .log-line.error .ll { color: #f85149; }
-.log-line.ok .ll { color: #3fb950; }
-.log-line.cmd { color: #f2f2f2; }
+.log-line.ok .ll { color: #5ba352; }
+.log-line.cmd .lb { color: #f5f5f5; }
 .log-line.cmd .lt, .log-line.cmd .ll { display: none; }
-.log-line.warn .lm { color: #e3b341; }
+.log-line.warn .lm { color: #f0ab00; }
 .log-line.error .lm { color: #ff7b72; }
-.log-line.ok .lm { color: #7ee787; }
-.log-line.plain .lm { color: #7ee787; font-weight: 500; }
-.log-cursor { display: inline-block; width: 7px; height: 14px; background: #3fb950; vertical-align: -2px; animation: blink 1.1s step-end infinite; }
+.log-line.ok .lm { color: #95d58e; }
+.log-line.plain .lm { color: #95d58e; font-weight: 500; }
+.log-cursor {
+  display: inline-block; width: 7px; height: 14px; background: #5ba352;
+  vertical-align: -2px; animation: blink 1.1s step-end infinite;
+}
 @keyframes blink { 50% { opacity: 0; } }
+.log-footer { padding: 8px 0 0; }
 
 @media (max-width: 900px) {
   .job-wrap { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
@@ -641,7 +743,31 @@ table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font
 .field input:focus, .field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 1px var(--accent); }
 .field.invalid input { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
 .field-row { display: flex; gap: 16px; flex-wrap: wrap; }
-.field-row .field { flex: 1 1 200px; margin-bottom: 16px; }
+.field-row .field { flex: 1 1 200px; margin-bottom: 16px; min-width: 0; }
+/* Pasted credentials get the full width of the step. */
+.field-row .field.wide { flex: 1 1 100%; }
+.field textarea {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--surface); color: var(--text);
+  font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px; line-height: 1.55; overflow-x: auto;
+}
+.field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.field textarea::placeholder { color: var(--text-disabled); }
+.field.invalid textarea { border-color: var(--danger); }
+.field .req { color: var(--danger); }
+.field .opt {
+  display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 10px;
+  background: var(--chip-bg); color: var(--text-subtle);
+  font-size: 11px; font-weight: 400; vertical-align: 1px;
+}
+.field .opt.secret { background: rgba(240, 171, 0, .16); color: #795600; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .field .opt.secret { color: #f0ab00; }
+}
+:root[data-theme="dark"] .field .opt.secret { color: #f0ab00; }
+.review-grid dd.muted { color: var(--text-subtle); }
 
 .radio-card {
   display: flex; gap: 12px; align-items: flex-start; width: 100%; margin-bottom: 10px; padding: 14px 16px;
@@ -668,25 +794,30 @@ h4.sub-h {
 .review-grid { display: grid; grid-template-columns: minmax(150px, 32%) minmax(0, 1fr); gap: 9px 20px; margin-bottom: 20px; }
 .review-grid dt { font-weight: 700; }
 .review-grid dd { margin: 0; min-width: 0; word-break: break-word; }
-/* Terminal block: dark in both themes so it reads as a console, not a card. */
-.terminal { border: 1px solid var(--term-border); border-radius: 6px; overflow: hidden; background: var(--term-bg); }
-.terminal-bar {
-  display: flex; align-items: center; gap: 7px;
-  padding: 8px 12px; border-bottom: 1px solid var(--term-border); background: rgba(255,255,255,.04);
+/* ---- CodeBlock ----------------------------------------------------------
+   Mirrors PatternFly's pf-v5-c-code-block, which is what the console uses to
+   show an hcp command (HypershiftAWSCLI.tsx): a bordered header strip holding
+   the actions, then monospace content at FontSize--sm with spacer--md padding.
+   Colors stay dark here by request; the console's CodeBlock is light.        */
+.code-block-wrap {
+  border: 1px solid var(--term-border); border-radius: 6px;
+  overflow: hidden; background: var(--term-bg);
 }
-.terminal-bar .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.terminal-bar .dot.r { background: #ff5f57; }
-.terminal-bar .dot.y { background: #febc2e; }
-.terminal-bar .dot.g { background: #28c840; }
-.terminal-bar .tt {
-  margin-left: 6px; font-size: 11.5px; letter-spacing: .2px; color: var(--term-dim);
+.code-block-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--term-border);
+}
+.code-block-title {
+  font-size: 13px; color: var(--term-dim);
   font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+.code-block-actions { margin-left: auto; display: flex; gap: 2px; }
 .code-block {
-  margin: 0; padding: 14px 16px; overflow-x: auto;
+  margin: 0; padding: 16px; overflow-x: auto;
   background: var(--term-bg); color: var(--term-fg);
   font-family: "Red Hat Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px; line-height: 1.75; white-space: pre;
+  font-size: 14px; line-height: 1.6; white-space: pre;
 }
 .code-block .prompt { color: #3fb950; user-select: none; }
 .code-block .flag { color: #79c0ff; }
@@ -1332,19 +1463,50 @@ h4.sub-h {
        aws.instanceType · kubevirt.memory, .cores
        azure.vmSize · gcp.machineType · openstack.flavor · powervs.processors
   */
+  /* Credentials are pasted, never picked from a path: the browser cannot read the
+     file the CLI would read. The hub writes what you paste into the Secrets that
+     handleCreate() creates on the hosting cluster, so the CLI preview shows the
+     file each one stands in for. */
+  var CRED_FIELDS = {
+    pullSecret: { key: 'pullSecret', label: 'Pull secret', group: 'Credentials', type: 'textarea',
+      rows: 4, required: true, secret: true, flag: '--pull-secret', cliFile: './pull-secret.json',
+      placeholder: '{"auths":{"cloud.openshift.com":{"auth":"…","email":"…"}}}',
+      note: 'Paste the contents of your pull secret. Written to <code>secret/&lt;name&gt;-pull-secret</code>.',
+      def: '{"auths":{"cloud.openshift.com":{"auth":"b3BlbnNoaWZ0LXJlbGVhc2UtZGV2…","email":"you@example.com"},' +
+           '"quay.io":{"auth":"b3BlbnNoaWZ0LXJlbGVhc2UtZGV2…","email":"you@example.com"}}}' },
+
+    sshKey: { key: 'sshKey', label: 'SSH public key', group: 'Credentials', type: 'textarea',
+      rows: 3, required: true, flag: '--ssh-key', cliFile: './id_rsa.pub',
+      placeholder: 'ssh-rsa AAAAB3NzaC1yc2E… you@example.com',
+      note: 'Authorizes you on the worker nodes. Set on <code>HostedCluster.spec.sshKey</code>.',
+      def: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7vbqajDhA8l1kZxPhNHGUkDFDQGpCNhWTqk2F4cI8 you@example.com' },
+
+    sshPrivateKey: { key: 'sshPrivateKey', label: 'SSH private key', group: 'Credentials', type: 'textarea',
+      rows: 4, secret: true, optional: true,
+      placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----',
+      note: 'Optional. No CLI flag — kept in the cluster secret so ACM can reach the nodes.',
+      def: '' },
+
+    stsCreds: { key: 'stsCreds', label: 'STS credentials', group: 'Credentials', type: 'textarea',
+      rows: 4, required: true, secret: true, flag: '--sts-creds', cliFile: './sts-creds.json',
+      placeholder: '{"Credentials":{"AccessKeyId":"…","SecretAccessKey":"…","SessionToken":"…"}}',
+      note: 'Output of <code>aws sts assume-role</code>. Short-lived — paste a fresh one.',
+      def: '{"Credentials":{"AccessKeyId":"ASIAZZZEXAMPLEKEYID","SecretAccessKey":"wJalrXUtnFEMI/K7MDENG/bPxRfi…",' +
+           '"SessionToken":"IQoJb3JpZ2luX2VjEJr…","Expiration":"2026-12-17T20:00:00Z"}}' }
+  };
+
   var PLATFORMS = [
     { id: 'aws', apiType: 'AWS', label: 'Amazon Web Services', cli: 'aws', status: 'ga',
       desc: 'Worker nodes are EC2 instances in the hosting cluster account.',
       detail: [
-        { key: 'pullSecret', label: 'Pull secret', type: 'text', def: './test_pull-secret.json', flag: '--pull-secret' },
-        { key: 'sshKey', label: 'SSH public key', type: 'text', def: './ssh_pub.pub', flag: '--ssh-key' },
         { key: 'baseDomain', label: 'Base domain', type: 'text', def: 'dev08.red-chesterfield.com', flag: '--base-domain' },
         { key: 'region', label: 'Region', type: 'select', def: 'us-east-1', flag: '--region',
           options: ['us-east-1', 'us-east-2', 'us-west-2', 'eu-central-1'] },
 
+        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey, CRED_FIELDS.sshPrivateKey, CRED_FIELDS.stsCreds,
+
         { key: 'roleArn', label: 'Role ARN', group: 'AWS account', type: 'text',
           def: 'arn:aws:iam::273233148990:role/yikim-hcp-cli-role', flag: '--role-arn' },
-        { key: 'stsCreds', label: 'STS credentials', group: 'AWS account', type: 'text', def: './sts.json', flag: '--sts-creds' },
         { key: 'oidcBucket', label: 'OIDC S3 bucket', group: 'AWS account', type: 'text',
           def: 'yikim-hosting', flag: '--oidc-storage-provider-s3-bucket-name' },
         { key: 'oidcRegion', label: 'OIDC S3 region', group: 'AWS account', type: 'select', def: 'us-east-1',
@@ -1366,7 +1528,8 @@ h4.sub-h {
       desc: 'Worker nodes run as virtual machines on the hosting cluster itself.',
       detail: [
         { key: 'storageClass', label: 'Root volume storage class', type: 'text',
-          def: 'ocs-storagecluster-ceph-rbd', flag: '--root-volume-storage-class' }
+          def: 'ocs-storagecluster-ceph-rbd', flag: '--root-volume-storage-class' },
+        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey, CRED_FIELDS.sshPrivateKey
       ],
       nodePool: [
         { key: 'cores', label: 'vCPU cores', type: 'number', def: 2, min: 1, max: 32, flag: '--cores' },
@@ -1409,9 +1572,9 @@ h4.sub-h {
   var WIZ_ALL = [
     { id: 'host',     label: 'Hosting cluster', gate: 2 },
     { id: 'platform', label: 'Platform',        gate: 3 },
-    { id: 'details',  label: 'Cluster details', gate: 4 },
-    { id: 'nodepool', label: 'Node pool',       gate: 5 },
-    { id: 'review',   label: 'Review',          gate: 5 }
+    { id: 'details',  label: 'Cluster details', gate: 5 },
+    { id: 'nodepool', label: 'Node pool',       gate: 6 },
+    { id: 'review',   label: 'Review',          gate: 6 }
   ];
   function wizSteps() {
     var p = platformById(state.form.platform);
@@ -1435,7 +1598,8 @@ h4.sub-h {
     expandedLabels: Object.create(null),
     hostingCluster: 'local-cluster',
     detail: null,
-    detailTab: 'log',
+    hcpView: 'clusters',
+    histFilter: null,
     openJob: null,
     lcKind: null,
     lcCluster: null,
@@ -1446,6 +1610,7 @@ h4.sub-h {
     logShown: 0,
     follow: true,
     paused: false,
+    wrapLines: true,     // PF LogViewer isTextWrapped default
     timer: null,
     wizStep: 0,
     wizMaxStep: 0,
@@ -1738,6 +1903,33 @@ h4.sub-h {
       checks.push({ state: 'pass', title: 'Name is available', detail: '"' + f.name + '" is free on ' + f.hostingCluster });
     }
 
+    /* Credentials are pasted, so the console can check them before the hub tries
+       to turn them into Secrets. */
+    var creds = (plat.detail || []).filter(function (fld) { return fld.type === 'textarea'; });
+    var missing = creds.filter(function (fld) { return fld.required && !String(f[fld.key] || '').trim(); });
+    var malformed = creds.filter(function (fld) {
+      var v = String(f[fld.key] || '').trim();
+      if (!v) return false;
+      if (fld.key === 'pullSecret') return !/^\s*\{/.test(v) || v.indexOf('"auths"') === -1;
+      if (fld.key === 'sshKey') return !/^(ssh-(rsa|ed25519|dss)|ecdsa-sha2-)/.test(v);
+      if (fld.key === 'sshPrivateKey') return !/BEGIN [A-Z ]*PRIVATE KEY/.test(v);
+      if (fld.key === 'stsCreds') return !/^\s*\{/.test(v);
+      return false;
+    });
+    if (missing.length) {
+      checks.push({ state: 'fail', title: 'Credentials missing',
+        detail: 'Paste ' + missing.map(function (fl) { return fl.label.toLowerCase(); }).join(' and ') });
+    } else if (malformed.length) {
+      checks.push({ state: 'fail', title: 'Credential does not look right',
+        detail: malformed[0].label + ' is not in the expected format' });
+    } else if (!creds.length) {
+      checks.push({ state: 'pass', title: 'No credentials needed', detail: 'Platform ' + plat.id + ' takes none' });
+    } else {
+      checks.push({ state: 'pass', title: 'Credentials provided',
+        detail: creds.filter(function (fl) { return String(f[fl.key] || '').trim(); }).length +
+          ' of ' + creds.length + ' pasted — the hub writes them into Secrets on ' + f.hostingCluster });
+    }
+
     var multi = /-multi/.test(f.releaseImage);
     if (plat.noNodePool) {
       checks.push({ state: 'pass', title: 'Architecture check skipped',
@@ -1763,6 +1955,69 @@ h4.sub-h {
     var steps = wizSteps();
     var s = steps[Math.min(state.wizStep, steps.length - 1)] || steps[0];
     return s.gate;
+  }
+
+  /* Hosted clusters / History are two views of the same hosting cluster. */
+  function hcpSubnav(hc) {
+    var n = (JOBS[hc.name] || []).length;
+    var tab = function (id, label, count) {
+      return '<button type="button" class="subtab' + (state.hcpView === id ? ' on' : '') +
+        '" data-hcpview="' + id + '">' + label +
+        (count != null ? '<span class="chip" style="margin-left:7px">' + count + '</span>' : '') + '</button>';
+    };
+    return '<div class="subnav">' +
+      tab('clusters', 'Hosted clusters', (HOSTED[hc.name] || []).length) +
+      tab('history', 'History', n) + '</div>';
+  }
+
+  /* Every lifecycle job run on this hosting cluster, across all of its hosted
+     clusters — including ones that no longer exist. */
+  function historyHtml(host) {
+    var jobs = jobsFor(host, state.histFilter);
+    var chip = state.histFilter
+      ? '<div class="hist-filter">Filtered to <b>' + esc(state.histFilter) + '</b>' +
+          '<button type="button" class="chip-x" id="histClear" aria-label="Clear filter">✕</button></div>'
+      : '';
+    if (!jobs.length) {
+      return chip + '<div class="empty"><h3>No lifecycle jobs' +
+        (state.histFilter ? ' for ' + esc(state.histFilter) : ' on ' + esc(host)) + '</h3>' +
+        '<p>Provision, upgrade, backup and destroy jobs run through the hub are recorded here.</p></div>';
+    }
+    var live = HOSTED[host] || [];
+    var COLS = 9;
+    return chip +
+      '<div class="table-wrap"><table class="hist-table" aria-label="Lifecycle jobs"><thead><tr>' +
+        '<th class="col-x"><span class="sr">Expand</span></th>' +
+        '<th>Job</th><th>Action</th><th>Hosted cluster</th><th>Platform</th><th>Started</th>' +
+        '<th>Duration</th><th>Result</th><th>Run by</th></tr></thead><tbody>' +
+      jobs.map(function (j) {
+        var ok = j.result === 'Succeeded';
+        var running = j.result === 'Running';
+        var open = state.openJob === j.id;
+        var gone = !live.some(function (h) { return h.name === j.cluster; });
+        var pid = (jobSubject(host, j).platform) || 'aws';
+
+        var row = '<tr data-job="' + esc(j.id) + '"' + (open ? ' class="is-open"' : '') + '>' +
+          '<td class="col-x"><span class="row-caret' + (open ? ' open' : '') + '" aria-hidden="true">▸</span></td>' +
+          '<td class="mono">' + esc(j.id) + '</td>' +
+          '<td><span class="kind-pill ' + esc(j.kind) + '">' + esc(KIND_LABEL[j.kind] || j.kind) + '</span></td>' +
+          '<td><div class="cell-strong">' + esc(j.cluster) + '</div>' +
+            '<div class="cell-sub">' + (gone ? 'deleted' : 'on ' + esc(host)) + '</div></td>' +
+          '<td><span class="plat-pill ' + esc(pid) + '">' + esc(platformById(pid).apiType) + '</span></td>' +
+          '<td>' + esc(j.started) + '</td>' +
+          '<td><div class="cell-strong">' + esc(j.dur) + '</div>' +
+            '<div class="cell-sub">' + (running ? 'In progress' : ok ? 'Completed' : esc(j.result)) + '</div></td>' +
+          '<td><span class="status ' + (ok ? 's-ready' : 's-progress') + '">' + (ok ? ICON.ready : ICON.progress) +
+            '<span class="label" style="color:inherit">' + esc(j.result) + '</span></span></td>' +
+          '<td>' + esc(j.by) + '</td></tr>';
+
+        /* The log belongs to this job, so it expands under this job's row. */
+        if (!open) return row;
+        return row + '<tr class="job-detail"><td colspan="' + COLS + '">' +
+          jobTerminal(host, j) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      (state.openJob ? ''
+        : '<p style="padding:10px 24px 26px;color:var(--text-subtle)">Select a job to read its log.</p>');
   }
 
   function renderHcp() {
@@ -1793,13 +2048,16 @@ h4.sub-h {
         'Listing and creating hosted clusters through the hub needs admin access to ' + esc(hc.name) + '. ' +
         'The clusterview UserPermission <code>managedcluster:admin</code> has no binding for this cluster. ' +
         'Ask a hub administrator to grant you the cluster admin role on it.');
+    } else if (state.hcpView === 'history') {
+      body = hcpSubnav(hc) + historyHtml(hc.name);
     } else {
       var rows = HOSTED[hc.name] || [];
       if (!rows.length) {
-        body = '<div class="empty"><h3>No hosted clusters on ' + esc(hc.name) + '</h3>' +
+        body = hcpSubnav(hc) + '<div class="empty"><h3>No hosted clusters on ' + esc(hc.name) + '</h3>' +
           '<p>Create one from the hub and it appears here as soon as the HostedCluster exists — before it is imported as a managed cluster.</p></div>';
       } else {
-        body = '<div class="table-wrap"><table class="clusters" aria-label="Hosted clusters">' +
+        body = hcpSubnav(hc) +
+          '<div class="table-wrap"><table class="clusters" aria-label="Hosted clusters">' +
           '<thead><tr><th>Name</th><th>Namespace</th><th>Platform</th><th>Control plane</th><th>Version</th>' +
           '<th>Node pools</th><th>Created via</th><th>Import status</th><th class="col-kebab"><span class="sr">Actions</span></th></tr></thead><tbody>' +
           rows.map(function (h) {
@@ -1919,26 +2177,50 @@ h4.sub-h {
     return L;
   }
 
-  /* Past lifecycle jobs per hosted cluster, newest first. */
+  /* Lifecycle jobs, keyed by the HOSTING cluster they ran against. A job belongs
+     to the hosting cluster, not to one HostedCluster: it outlives the cluster it
+     acted on (destroy), and several hosted clusters share one job list. */
   var JOBS = {
-    'dev-01': [
-      { id: 'job-20261209-1130', kind: 'upgrade', started: '09 Dec 2026, 11:30', dur: '7m 12s', result: 'Succeeded', by: 'yikim', detail: { from: '4.18.21', to: '4.19.12' } },
-      { id: 'job-20261201-0914', kind: 'create',  started: '01 Dec 2026, 09:14', dur: '58s',    result: 'Succeeded', by: 'kube:admin' }
+    'local-cluster': [
+      { id: 'job-20261209-1130', cluster: 'dev-01', kind: 'upgrade', started: '09 Dec 2026, 11:30', dur: '7m 12s', result: 'Succeeded', by: 'yikim', detail: { from: '4.18.21', to: '4.19.12' } },
+      { id: 'job-20261201-0914', cluster: 'dev-01', kind: 'create',  started: '01 Dec 2026, 09:14', dur: '58s',    result: 'Succeeded', by: 'kube:admin' },
+      { id: 'job-20261217-1042', cluster: 'sandbox-02', kind: 'create', started: '17 Dec 2026, 10:42', dur: '60s', result: 'Running', by: 'kube:admin' },
+      { id: 'job-20261214-0330', cluster: 'ci-03', kind: 'backup',  started: '14 Dec 2026, 03:30', dur: '41s',    result: 'Succeeded', by: 'system:backup', detail: { snapshot: 'snap-20261214-0330' } },
+      { id: 'job-20261105-1612', cluster: 'ci-03', kind: 'create',  started: '05 Nov 2026, 16:12', dur: '63s',    result: 'Succeeded', by: 'kube:admin' },
+      /* The hosted cluster is gone; the job and its snapshot are not. This is the
+         reason history belongs to the hosting cluster and not to one HostedCluster. */
+      { id: 'job-20261118-1705', cluster: 'perf-99', kind: 'destroy', started: '18 Nov 2026, 17:05', dur: '14s', result: 'Succeeded', by: 'yikim',
+        snap: { name: 'perf-99', namespace: 'clusters', version: '4.19.9', arch: 'amd64', platform: 'aws', replicas: 6 } },
+      { id: 'job-20261116-0902', cluster: 'perf-99', kind: 'create',  started: '16 Nov 2026, 09:02', dur: '69s', result: 'Succeeded', by: 'yikim',
+        snap: { name: 'perf-99', namespace: 'clusters', version: '4.19.9', arch: 'amd64', platform: 'aws', replicas: 6 } }
     ],
-    'sandbox-02': [
-      { id: 'job-20261217-1042', kind: 'create',  started: '17 Dec 2026, 10:42', dur: '60s',    result: 'Running',   by: 'kube:admin' }
+    'hcp-host-aws-01': [
+      { id: 'job-20261212-1420', cluster: 'prod-west', kind: 'create', started: '12 Dec 2026, 14:20', dur: '66s', result: 'Succeeded', by: 'yikim' },
+      { id: 'job-20261108-0800', cluster: 'prod-east', kind: 'create', started: '08 Nov 2026, 08:00', dur: '71s', result: 'Succeeded', by: 'kube:admin' }
     ],
-    'ci-03': [
-      { id: 'job-20261214-0330', kind: 'backup',  started: '14 Dec 2026, 03:30', dur: '41s',    result: 'Succeeded', by: 'system:backup', detail: { snapshot: 'snap-20261214-0330' } },
-      { id: 'job-20261105-1612', kind: 'create',  started: '05 Nov 2026, 16:12', dur: '63s',    result: 'Succeeded', by: 'kube:admin' }
-    ],
-    'prod-east': [
-      { id: 'job-20261108-0800', kind: 'create',  started: '08 Nov 2026, 08:00', dur: '71s',    result: 'Succeeded', by: 'kube:admin' }
-    ],
-    'prod-west': [
-      { id: 'job-20261212-1420', kind: 'create',  started: '12 Dec 2026, 14:20', dur: '66s',    result: 'Succeeded', by: 'yikim' }
-    ]
+    'arm-host-02': [],
+    'bm-edge-03': []
   };
+
+  /* All jobs run on one hosting cluster, newest first. Ids are job-YYYYMMDD-HHMM,
+     so a plain string sort is chronological. */
+  function jobsFor(host, cluster) {
+    return (JOBS[host] || [])
+      .filter(function (j) { return !cluster || j.cluster === cluster; })
+      .slice()
+      .sort(function (a, b) { return a.id < b.id ? 1 : a.id > b.id ? -1 : 0; });
+  }
+  function jobById(host, id) {
+    var all = JOBS[host] || [];
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  /* A job can outlive its hosted cluster, so fall back to the snapshot taken when
+     the job ran. */
+  function jobSubject(host, job) {
+    return findHosted(host, job.cluster) || job.snap ||
+      { name: job.cluster, namespace: 'clusters', version: '—', arch: 'amd64', platform: 'aws', replicas: 2 };
+  }
 
   var KIND_LABEL = { create: 'Provision', upgrade: 'Upgrade', backup: 'Backup', restore: 'Restore', destroy: 'Destroy' };
 
@@ -1947,10 +2229,25 @@ h4.sub-h {
     var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     return pad(d.getDate()) + ' ' + M[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
-  function recordJob(cluster, kind, dur, detail) {
-    (JOBS[cluster] = JOBS[cluster] || []).unshift({
-      id: 'job-' + Date.now().toString().slice(-10), kind: kind, started: nowStamp(),
-      dur: dur, result: 'Succeeded', by: 'kube:admin', detail: detail || {}
+  /* job-YYYYMMDD-HHMM, so a plain string sort is chronological. A second job in
+     the same minute gets a letter suffix, which still sorts after the first. */
+  function jobIdNow(host) {
+    var d = new Date();
+    var base = 'job-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' +
+      pad(d.getHours()) + pad(d.getMinutes());
+    var id = base, n = 0;
+    while (jobById(host, id)) id = base + String.fromCharCode(97 + n++);
+    return id;
+  }
+  /* Jobs are recorded against the hosting cluster they ran on. The snapshot keeps
+     the row readable after the hosted cluster is destroyed. */
+  function recordJob(host, cluster, kind, dur, detail) {
+    var h = findHosted(host, cluster);
+    (JOBS[host] = JOBS[host] || []).unshift({
+      id: jobIdNow(host), cluster: cluster, kind: kind, started: nowStamp(),
+      dur: dur, result: 'Succeeded', by: 'kube:admin', detail: detail || {},
+      snap: h ? { name: h.name, namespace: h.namespace, version: h.version, arch: h.arch,
+                  platform: h.platform, replicas: h.replicas, form: h.form } : null
     });
   }
 
@@ -2031,7 +2328,7 @@ h4.sub-h {
     state.postTick = 0;
     state.follow = true;
     state.paused = false;
-    state.detailTab = 'log';
+    state.hcpView = 'clusters';
     state.openJob = null;
     renderHcp();
     if (live) startStream();
@@ -2126,34 +2423,10 @@ h4.sub-h {
           '<button class="btn btn-secondary" data-lc="upgrade">Upgrade</button>' +
           '<button class="btn btn-outline" data-lc="backup">Back up or restore</button>' +
           '<button class="btn btn-danger" data-lc="destroy">Destroy</button>' +
+          '<button class="btn btn-link" data-rowhist="' + esc(name) + '">View job history ' +
+            '<span class="chip">' + jobsFor(state.hostingCluster, name).length + '</span></button>' +
         '</div>' +
-      '</div>' +
-      '<div class="detail-tabs" role="tablist">' +
-        '<button class="dtab" role="tab" aria-selected="' + (state.detailTab === 'log' ? 'true' : 'false') + '" data-dtab="log">Job log</button>' +
-        '<button class="dtab" role="tab" aria-selected="' + (state.detailTab === 'history' ? 'true' : 'false') + '" data-dtab="history">History<span class="chip" style="margin-left:7px">' + ((JOBS[name] || []).length) + '</span></button>' +
       '</div>';
-
-    if (state.detailTab === 'history') {
-      var jobs = JOBS[name] || [];
-      $('hcpContent').innerHTML = head +
-        (jobs.length
-          ? '<div class="table-wrap" style="padding:0 24px 8px"><table class="hist-table"><thead><tr>' +
-              '<th>Job</th><th>Action</th><th>Started</th><th>Duration</th><th>Result</th><th>Run by</th></tr></thead><tbody>' +
-            jobs.map(function (j) {
-              var ok = j.result === 'Succeeded';
-              return '<tr data-job="' + esc(j.id) + '"' + (state.openJob === j.id ? ' class="is-open"' : '') + '>' +
-                '<td style="font-family:\'Red Hat Mono\',monospace;font-size:12.5px">' + esc(j.id) + '</td>' +
-                '<td><span class="kind-pill ' + esc(j.kind) + '">' + esc(KIND_LABEL[j.kind] || j.kind) + '</span></td>' +
-                '<td>' + esc(j.started) + '</td><td class="num">' + esc(j.dur) + '</td>' +
-                '<td><span class="status ' + (ok ? 's-ready' : 's-progress') + '">' + (ok ? ICON.ready : ICON.progress) +
-                  '<span class="label" style="color:inherit">' + esc(j.result) + '</span></span></td>' +
-                '<td>' + esc(j.by) + '</td></tr>';
-            }).join('') + '</tbody></table></div>' +
-            (state.openJob ? '<div style="padding:4px 24px 26px">' + jobTerminal(name, true) + '</div>'
-                           : '<p style="padding:4px 24px 26px;color:var(--text-subtle)">Select a job to read its log.</p>')
-          : '<div class="empty"><h3>No lifecycle jobs yet</h3><p>Provisioning, upgrade, backup and destroy jobs run through the hub appear here.</p></div>');
-      return;
-    }
 
     var plat = platformById(h.platform || 'aws');
     var phaseHtml = phasesFor(plat).map(function (p, i) {
@@ -2224,51 +2497,93 @@ h4.sub-h {
           '<ul class="phases">' + phaseHtml + '</ul>' +
           postHtml +
         '</div>' +
-        jobTerminal(name, false) +
+        jobTerminal(state.hostingCluster, null) +
       '</div>';
 
     $('hcpContent').innerHTML = head + body;
     if (state.follow) { var p = $('logPane'); if (p) p.scrollTop = p.scrollHeight; }
   }
 
-  /* Renders the terminal pane. fromHistory reads the selected past job
-     instead of the live stream. */
-  function jobTerminal(name, fromHistory) {
-    var h = findHosted(state.hostingCluster, name);
-    var lines, running = false, label;
-    if (fromHistory) {
-      var job = (JOBS[name] || []).filter(function (j) { return j.id === state.openJob; })[0];
-      if (!job) return '';
-      lines = job.kind === 'create' ? buildJobLog(h, state.hostingCluster)
-                                    : buildKindLog(job.kind, h, state.hostingCluster, job.detail);
-      label = 'hcp ' + job.kind + ' · ' + job.id;
+  /* The log view, shaped like the console's pod-log page: a toolbar above the
+     window, a dark header strip inside it, then the lines. Pass a job to read a
+     past job from history, or null to tail the live stream on the detail page. */
+  function jobTerminal(host, job) {
+    var lines, running = false, subj, title;
+    if (job) {
+      subj = jobSubject(host, job);
+      lines = job.kind === 'create' ? buildJobLog(subj, host)
+                                    : buildKindLog(job.kind, subj, host, job.detail);
+      title = job.id;
     } else {
+      subj = findHosted(host, state.detail) || { name: state.detail, namespace: 'clusters' };
       lines = state.log.slice(0, state.logShown);
       running = state.logShown < state.log.length;
-      label = 'hcp create · ' + name;
+      title = 'hcp-create-' + state.detail;
     }
     var last = lines.length ? lines[lines.length - 1].t : 0;
-    var logHtml = lines.map(function (ln) {
-      if (ln.l === 'cmd') return '<div class="log-line cmd"><span class="lm">' + esc(ln.m) + '</span></div>';
-      return '<div class="log-line ' + ln.l + '">' +
-        '<span class="lt">' + jobStamp(ln.t) + '</span>' +
-        '<span class="ll">' + (ln.l === 'plain' ? '' : ln.l.toUpperCase()) + '</span>' +
-        '<span class="lm">' + esc(ln.m) + '</span></div>';
-    }).join('') + (running ? '<div class="log-line"><span class="lt">' + jobStamp(last) +
-        '</span><span class="ll"></span><span class="lm"><span class="log-cursor"></span></span></div>' : '');
 
-    return '<div class="terminal">' +
-        '<div class="terminal-bar">' +
-          '<span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>' +
-          '<span class="tt">' + esc(label) + '</span>' +
-          '<span class="log-tools">' +
-            (running ? '<button class="log-btn" id="logPause">' + (state.paused ? '▶ resume' : '❚❚ pause') + '</button>' : '') +
-            '<button class="log-btn ' + (state.follow ? 'on' : '') + '" id="logFollow">follow</button>' +
-            '<button class="log-btn" id="logCopy">copy</button>' +
-          '</span>' +
+    var logHtml = lines.map(function (ln, i) {
+      var body = ln.l === 'cmd'
+        ? '<span class="lm">' + esc(ln.m) + '</span>'
+        : '<span class="lt">' + jobStamp(ln.t) + '</span>' +
+          '<span class="ll">' + (ln.l === 'plain' ? '' : ln.l.toUpperCase()) + '</span>' +
+          '<span class="lm">' + esc(ln.m) + '</span>';
+      return '<div class="log-line ' + ln.l + '"><span class="li">' + (i + 1) + '</span>' +
+        '<span class="lb">' + body + '</span></div>';
+    }).join('') + (running
+      ? '<div class="log-line"><span class="li">' + (lines.length + 1) + '</span><span class="lb">' +
+        '<span class="lt">' + jobStamp(last) + '</span><span class="ll"></span>' +
+        '<span class="lm"><span class="log-cursor"></span></span></span></div>'
+      : '');
+
+    var sep = '<span class="log-sep" aria-hidden="true">|</span>';
+    return '<div class="log-viewer">' +
+        '<div class="log-toolbar">' +
+          '<div class="log-toolbar-group">' +
+            (running
+              ? '<button class="log-btn" id="logPause">' + (state.paused ? 'Resume' : 'Pause') + '</button>' + sep +
+                '<button class="log-btn ' + (state.follow ? 'on' : '') + '" id="logFollow">Follow</button>'
+              : '<span style="font-size:14px;color:var(--text-subtle)">' +
+                  lines.length + ' lines</span>') +
+          '</div>' +
+          '<div class="log-toolbar-group">' +
+            '<label class="log-check"><input type="checkbox" id="logWrap"' +
+              (state.wrapLines ? ' checked' : '') + '> Wrap lines</label>' + sep +
+            '<button class="log-btn" id="logRaw">Raw</button>' + sep +
+            '<button class="log-btn" id="logDownload">Download</button>' + sep +
+            '<button class="log-btn" id="logCopy">Copy</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="log-pane" id="logPane">' + logHtml + '</div>' +
+        '<div class="log-window">' +
+          '<div class="log-window-header">' +
+            '<div class="lh-item"><p class="lh-label">Job:</p>' + esc(title) + '</div>' +
+            '<div class="lh-item"><p class="lh-label">Hosting cluster:</p>' + esc(host) + '</div>' +
+            '<div class="lh-item"><p class="lh-label">Namespace:</p>' + esc(subj.namespace) + '</div>' +
+            '<div class="lh-item">' + lines.length + ' lines</div>' +
+          '</div>' +
+          '<div class="log-pane' + (state.wrapLines ? ' wrap' : '') + '" id="logPane">' + logHtml + '</div>' +
+        '</div>' +
+        (running ? '' : '<div class="log-footer"><button class="btn btn-secondary btn-sm" id="logBottom">' +
+          'Jump to the bottom</button></div>') +
       '</div>';
+  }
+
+  /* Plain text of whatever the log pane is currently showing — live stream or a
+     job from history — for Copy, Raw and Download. */
+  function logText() {
+    var pane = $('logPane');
+    if (!pane) return '';
+    return [].map.call(pane.querySelectorAll('.log-line'), function (el) {
+      var lb = el.querySelector('.lb');
+      return lb ? lb.innerText.replace(/\n/g, ' ') : '';
+    }).join('\n');
+  }
+  function copyText(text, ok) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { toast(ok); },
+        function () { toast('Could not copy. Select the text instead.'); });
+    } else { toast('Could not copy. Select the text instead.'); }
   }
 
   function alertHtml(kind, icon, title, text) {
@@ -2342,7 +2657,7 @@ h4.sub-h {
       },
       run: function (f, h, host) {
         h.version = String(f.to).replace('-multi', '');
-        recordJob(h.name, 'upgrade', '7m 04s', { from: h.version, to: f.to });
+        recordJob(state.hostingCluster, h.name, 'upgrade', '7m 04s', { from: h.version, to: f.to });
         return h.name + ' is upgrading to ' + f.to + '.';
       }
     },
@@ -2405,7 +2720,7 @@ h4.sub-h {
           : [['', 'hcp from-hub backup'], ['--hosting-cluster', host], ['--name', h.name], ['--retention-days', String(f.retention)]];
       },
       run: function (f, h, host) {
-        recordJob(h.name, f.mode, f.mode === 'restore' ? '2m 18s' : '41s', { snapshot: f.snapshot });
+        recordJob(state.hostingCluster, h.name, f.mode, f.mode === 'restore' ? '2m 18s' : '41s', { snapshot: f.snapshot });
         return f.mode === 'restore' ? 'Restoring ' + h.name + ' from ' + f.snapshot + '.' : 'Backup started for ' + h.name + '.';
       }
     },
@@ -2463,7 +2778,7 @@ h4.sub-h {
         return [['', 'hcp from-hub destroy cluster'], ['--hosting-cluster', host], ['--name', h.name], ['--namespace', h.namespace]];
       },
       run: function (f, h, host) {
-        recordJob(h.name, 'destroy', '12s', {});
+        recordJob(state.hostingCluster, h.name, 'destroy', '12s', {});
         var list = HOSTED[host] || [];
         for (var i = 0; i < list.length; i++) { if (list[i].name === h.name) { list.splice(i, 1); break; } }
         stopStream();
@@ -2663,7 +2978,7 @@ h4.sub-h {
           '<span class="hint">An image tagged <code>-multi</code> lifts the architecture check.</span></div>' +
         groupedFields(plat.detail, f, plat.label + ' settings');
     } else if (stepId === 'nodepool') {
-      var archBad = checks[4].state === 'fail';
+      var archBad = checks[5].state === 'fail';
       html = '<h3>Node pool</h3>' +
         '<p class="lede">One NodePool is created with the hosted cluster. Its architecture must match the ' +
         'hosting cluster unless the release image is multi-arch.</p>' +
@@ -2679,7 +2994,8 @@ h4.sub-h {
     } else {
       var blocking = checks.filter(function (c) { return c.state === 'fail'; }).length;
       var platRows = (plat.detail || []).map(function (fld) {
-        return '<dt>' + esc(fld.label) + '</dt><dd>' + esc(f[fld.key]) + '</dd>';
+        return '<dt>' + esc(fld.label) + '</dt><dd' + (fld.secret ? ' class="muted"' : '') + '>' +
+          esc(fieldDisplay(fld, f[fld.key])) + '</dd>';
       }).join('');
       var nodeRow = plat.noNodePool
         ? '<dt>Node pool</dt><dd>None — control plane only</dd>'
@@ -2733,6 +3049,21 @@ h4.sub-h {
   /* One form control, built from a platform field spec. */
   function fieldHtml(fld, f) {
     var id = 'fx_' + fld.key, v = f[fld.key] === undefined ? '' : f[fld.key], input;
+    if (fld.type === 'textarea') {
+      var empty = !String(v).trim();
+      var bad = fld.required && empty;
+      return '<div class="field wide ' + (bad ? 'invalid' : '') + '">' +
+        '<label for="' + id + '">' + esc(fld.label) +
+          (fld.optional ? ' <span class="opt">optional</span>'
+                        : fld.required ? ' <span class="req" aria-hidden="true">*</span>' : '') +
+          (fld.secret ? ' <span class="opt secret">secret</span>' : '') + '</label>' +
+        '<textarea id="' + id + '" data-form="' + esc(fld.key) + '" rows="' + (fld.rows || 4) + '" ' +
+          'spellcheck="false" autocomplete="off" wrap="off" ' +
+          'placeholder="' + esc(fld.placeholder || '') + '">' + esc(v) + '</textarea>' +
+        '<span class="hint">' + (fld.note || '') +
+          (fld.flag ? ' Sent as <code>' + esc(fld.flag) + ' ' + esc(fld.cliFile) + '</code>.' : '') +
+          (empty ? '' : ' <b>' + byteLabel(v) + ' pasted.</b>') + '</span></div>';
+    }
     if (fld.type === 'select') {
       input = '<select id="' + id + '" data-form="' + esc(fld.key) + '">' +
         fld.options.map(function (o) { return opt(o, o, String(v)); }).join('') + '</select>';
@@ -2762,6 +3093,19 @@ h4.sub-h {
     state.form[key] = raw;
   }
 
+  function byteLabel(v) {
+    var n = String(v).length;
+    return n < 1024 ? n + ' bytes' : (n / 1024).toFixed(1) + ' KB';
+  }
+  /* A pasted credential never appears in the CLI preview or the review grid —
+     only the file it stands in for, or a size. */
+  function fieldDisplay(fld, v) {
+    if (!fld.secret && fld.type !== 'textarea') return String(v);
+    if (!String(v || '').trim()) return fld.optional ? 'Not provided' : '— required';
+    return fld.secret ? 'Provided · ' + byteLabel(v) + ' (hidden)'
+                      : String(v).split('\n')[0].slice(0, 48) + '… · ' + byteLabel(v);
+  }
+
   /* The CLI the wizard is equivalent to, assembled from the platform registry. */
   function cliRows(f) {
     var p = platformById(f.platform);
@@ -2770,7 +3114,9 @@ h4.sub-h {
       ['--name', f.name || '<name>'],
       ['--namespace', f.namespace]];
     (p.detail || []).forEach(function (fld) {
-      if (fld.flag && f[fld.key] !== undefined && f[fld.key] !== '') rows.push([fld.flag, String(f[fld.key])]);
+      if (!fld.flag || f[fld.key] === undefined || f[fld.key] === '') return;
+      /* Pasted content is written to a file for the CLI; never echo the secret. */
+      rows.push([fld.flag, fld.cliFile || String(f[fld.key])]);
     });
     rows.push(['--release-image', f.releaseImage]);
     if (!p.noNodePool) {
@@ -2805,9 +3151,15 @@ h4.sub-h {
       if (!r[0]) return '<span class="prompt">$</span> ' + esc(r[1]) + cont;
       return '  <span class="flag">' + esc(r[0]) + '</span> ' + esc(r[1]) + cont;
     }).join('\n');
-    return '<div class="terminal">' +
-      '<div class="terminal-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>' +
-      '<span class="tt">hcp — from-hub</span></div>' +
+    /* PatternFly CodeBlock: header strip carrying the actions, then the content.
+       Same shape the console uses for hcp commands in HypershiftAWSCLI.tsx. */
+    return '<div class="code-block-wrap">' +
+      '<div class="code-block-header">' +
+        '<span class="code-block-title">hcp from-hub</span>' +
+        '<span class="code-block-actions">' +
+          '<button type="button" class="log-btn" id="cliCopy">Copy to clipboard</button>' +
+        '</span>' +
+      '</div>' +
       '<pre class="code-block">' + body + '</pre></div>';
   }
 
@@ -2885,16 +3237,36 @@ h4.sub-h {
     if (hcLink) { e.preventDefault(); openDetail(hcLink.getAttribute('data-hc')); return; }
 
     if (t.closest('#detailBack')) { closeDetail(); return; }
-    if (t.closest('#logPause'))  { state.paused = !state.paused; renderDetail(); return; }
-    if (t.closest('#logFollow')) { state.follow = !state.follow; renderDetail(); return; }
-    if (t.closest('#logCopy')) {
-      var text = state.log.slice(0, state.logShown).map(function (l) {
-        return l.l === 'cmd' ? l.m : jobStamp(l.t) + '  ' + l.l.toUpperCase() + '  ' + l.m;
-      }).join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { toast('Job log copied.'); },
-                                                 function () { toast('Could not copy. Select the text instead.'); });
-      } else { toast('Could not copy. Select the text instead.'); }
+    if (t.closest('#logPause'))  { state.paused = !state.paused; renderHcp(); return; }
+    if (t.closest('#logFollow')) { state.follow = !state.follow; renderHcp(); return; }
+    if (t.closest('#logBottom')) {
+      var pane = $('logPane'); if (pane) pane.scrollTop = pane.scrollHeight;
+      return;
+    }
+    if (t.closest('#logCopy'))     { copyText(logText(), 'Job log copied.'); return; }
+    if (t.closest('#cliCopy'))     {
+      var pre = t.closest('.code-block-wrap').querySelector('.code-block');
+      copyText(pre.innerText, 'Command copied.');
+      return;
+    }
+    if (t.closest('#logRaw')) {
+      /* Same as the console: write the log as a text node so spoke output is
+         never parsed as HTML in the hub admin's browser. */
+      var raw = window.open('about:blank');
+      if (raw) {
+        var el = raw.document.createElement('pre');
+        el.textContent = logText();
+        raw.document.body.appendChild(el);
+      } else { toast('Pop-up blocked.'); }
+      return;
+    }
+    if (t.closest('#logDownload')) {
+      var blob = new Blob([logText()], { type: 'text/plain' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (state.detail || state.openJob || 'job') + '.log';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       return;
     }
 
@@ -2909,24 +3281,34 @@ h4.sub-h {
     var lcBtn = t.closest('[data-lc]');
     if (lcBtn) { lcOpen(lcBtn.getAttribute('data-lc'), lcBtn.getAttribute('data-lc-cluster') || state.detail); return; }
 
+    /* History lives on the hosting cluster; a per-cluster view is just a filter. */
     var rowHist = t.closest('[data-rowhist]');
     if (rowHist) {
-      var rn = rowHist.getAttribute('data-rowhist');
       closeRowMenu();
-      openDetail(rn);
-      state.detailTab = 'history';
-      renderDetail();
+      stopStream();
+      state.detail = null;
+      state.histFilter = rowHist.getAttribute('data-rowhist');
+      state.hcpView = 'history';
+      state.openJob = null;
+      renderHcp();
       return;
     }
 
-    var dtab = t.closest('[data-dtab]');
-    if (dtab) { state.detailTab = dtab.getAttribute('data-dtab'); renderDetail(); return; }
+    var hcpViewBtn = t.closest('[data-hcpview]');
+    if (hcpViewBtn) {
+      state.hcpView = hcpViewBtn.getAttribute('data-hcpview');
+      if (state.hcpView === 'clusters') { state.histFilter = null; state.openJob = null; }
+      renderHcp();
+      return;
+    }
+
+    if (t.closest('#histClear')) { state.histFilter = null; state.openJob = null; renderHcp(); return; }
 
     var jobRow = t.closest('[data-job]');
     if (jobRow) {
       var jid = jobRow.getAttribute('data-job');
       state.openJob = state.openJob === jid ? null : jid;
-      renderDetail();
+      renderHcp();
       return;
     }
 
@@ -3042,12 +3424,18 @@ h4.sub-h {
     var nameField = $('fName') && $('fName').closest('.field');
     if (nameField) nameField.classList.toggle('invalid', checks[3].state === 'fail');
     var archField = $('fArch') && $('fArch').closest('.field');
-    if (archField) archField.classList.toggle('invalid', checks[4].state === 'fail');
+    if (archField) archField.classList.toggle('invalid', checks[5].state === 'fail');
   });
 
   document.addEventListener('change', function (e) {
     var t = e.target;
 
+    if (t.id === 'logWrap') {
+      state.wrapLines = t.checked;
+      var pane = $('logPane');
+      if (pane) pane.classList.toggle('wrap', state.wrapLines);  // no re-render, keeps scroll
+      return;
+    }
     if (t.id === 'hostingSelect') { stopStream(); state.detail = null; state.hostingCluster = t.value; renderHcp(); return; }
     if (t.hasAttribute && t.hasAttribute('data-form')) {
       setFormValue(t.getAttribute('data-form'), t.value);
