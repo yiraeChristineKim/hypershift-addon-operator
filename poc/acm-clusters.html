@@ -231,7 +231,9 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 .nav-foot { margin-top: auto; padding: 14px 8px 2px; }
 
 /* ---------- content ---------- */
-.content { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+/* `clip` crops exactly like `hidden` but does not make this a scroll container,
+   so position:sticky inside the draft page still sticks to the viewport. */
+.content { flex: 1 1 auto; min-width: 0; overflow: clip; }
 .banner {
   display: flex; gap: 8px; justify-content: center; align-items: center;
   padding: 10px 16px; background: var(--banner-bg); color: var(--text);
@@ -469,7 +471,7 @@ table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font
 .alert.warn { border-inline-start-color: var(--warning); }
 .alert.danger { border-inline-start-color: var(--danger); }
 .alert.info { border-inline-start-color: var(--info); }
-.alert .alert-icon { font-size: 16px; margin-top: 2px; }
+.alert .alert-icon { flex: none; display: inline-flex; font-size: 16px; margin-top: 2px; }
 .alert.warn .alert-icon { color: var(--warning); }
 .alert.danger .alert-icon { color: var(--danger); }
 .alert.info .alert-icon { color: var(--info); }
@@ -579,6 +581,9 @@ table.clusters { width: 100%; min-width: 1480px; border-collapse: collapse; font
 .danger-box li { margin-bottom: 3px; }
 
 .job-wrap { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 24px; padding: 20px 24px 26px; align-items: start; }
+.job-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.job-panel .cond-name code { font-size: 12.5px; word-break: break-all; }
+.job-panel .panel-foot { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; line-height: 1.5; color: var(--text-subtle); }
 .job-panel { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--surface-sunken); }
 .job-panel h3 { margin: 0 0 2px; font-family: var(--font-display); font-size: 15px; font-weight: 700; }
 .job-panel .job-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
@@ -828,7 +833,9 @@ h4.sub-h {
 .preflight > p { margin: 0 0 14px; color: var(--text-subtle); font-size: 12.5px; }
 .check { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
 .check:first-of-type { border-top: 0; }
-.check .ck-icon { font-size: 15px; margin-top: 1px; }
+/* flex: none, or the icon is squeezed by a different amount in every row
+   depending on how long the text beside it is. */
+.check .ck-icon { flex: none; display: inline-flex; font-size: 15px; margin-top: 1px; }
 .check .ck-body { min-width: 0; }
 .check .ck-title { font-weight: 500; }
 .check .ck-detail { color: var(--text-subtle); font-size: 12.5px; word-break: break-word; }
@@ -850,6 +857,136 @@ h4.sub-h {
   .preflight { border-inline-start: 0; border-top: 1px solid var(--border); }
   .hosting-bar, .alert { padding-left: 16px; padding-right: 16px; }
   .alert { margin-left: 16px; margin-right: 16px; }
+}
+
+/* ---------- create hosted cluster: steps page ----------
+   A full-page draft instead of a modal wizard: a Steps rail that keeps score,
+   a Progress card, and one collapsible group per step. Nothing is gated. */
+.draft-head { padding: 16px 24px 14px; }
+.crumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-subtle); margin-bottom: 10px; }
+.crumbs .sep { color: var(--text-disabled); }
+.draft-title-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.draft-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 9px; color: var(--text-subtle); }
+.pill-draft {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px;
+  border: 1px solid var(--border-strong); border-radius: 12px; font-size: 12.5px; color: var(--text-muted);
+}
+.chip-btn {
+  border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px;
+  padding: 1px 11px; font-size: 12.5px; color: var(--link); cursor: pointer;
+}
+.chip-btn:hover { background: var(--row-hover); }
+
+.switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .switch-track {
+  position: relative; flex: none; width: 36px; height: 18px; border-radius: 10px;
+  background: var(--border-strong); transition: background .15s ease;
+}
+.switch .switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: #fff; transition: transform .15s ease;
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track .switch-knob { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch .switch-label { color: var(--text-muted); }
+
+.draft-body { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 20px; padding: 4px 24px 8px; align-items: start; }
+.steps-rail {
+  position: sticky; top: 72px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-sunken); padding: 14px 7px 10px;
+}
+.rail-h { margin: 0 0 8px; padding: 0 11px; font-family: var(--font-display); font-size: 16px; font-weight: 500; }
+.rail-list { list-style: none; margin: 0; padding: 0; }
+.rail-list button {
+  display: flex; gap: 10px; width: 100%; text-align: left;
+  border: 0; background: transparent; padding: 7px 11px; border-radius: var(--radius-sm); cursor: pointer;
+}
+.rail-list button:hover { background: var(--row-hover); }
+.rail-list li.on button { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.rail-list li.on .rs-name { font-weight: 700; }
+.rs-icon { flex: none; font-size: 15px; margin-top: 3px; }
+.rs-icon.done { color: var(--success); }
+.rs-icon.open { color: var(--warning); }
+.rs-icon.idle { color: var(--text-disabled); }
+.rs-name { display: block; }
+.rs-sub { display: block; font-size: 12.5px; color: var(--text-subtle); }
+
+.progress-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 15px 20px 17px; margin-bottom: 14px; }
+.progress-card h3 { margin: 0 0 12px; font-family: var(--font-display); font-size: 16px; font-weight: 500; }
+.prog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 16px; }
+.prog-num { font-family: var(--font-display); font-size: 27px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.prog-num.open { color: var(--warning); }
+.prog-num.done { color: var(--success); }
+.prog-lbl { color: var(--text-subtle); }
+
+.sgroup { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 12px; scroll-margin-top: 80px; }
+.sgroup.open { box-shadow: var(--shadow-panel); }
+.sgroup-head { display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; }
+.sg-toggle {
+  display: flex; align-items: center; gap: 11px; flex: 1 1 auto; min-width: 0;
+  padding: 10px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; cursor: pointer; text-align: left;
+}
+.sg-toggle:hover { background: var(--row-hover); }
+.sg-caret {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  color: var(--text-muted); font-size: 13px; transition: transform .15s ease, background .15s ease;
+}
+.sgroup.open .sg-caret { transform: rotate(180deg); background: var(--accent-soft); color: var(--accent); }
+.sg-title { font-family: var(--font-display); font-size: 16px; font-weight: 500; }
+.sg-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.sgroup-body { padding: 18px 20px 20px; border-top: 1px solid var(--border); }
+.sgroup-body > p.lede { margin: 0 0 16px; color: var(--text-muted); max-width: 68ch; }
+.sgroup-body h4.sub-h:first-child { margin-top: 0; }
+
+.ck-sec + .ck-sec { margin-top: 26px; }
+.ck-sec-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ck-sec-head h4 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.ck-sec-head .spacer { flex: 1 1 auto; }
+.ck-sec > p { margin: 2px 0 14px; color: var(--text-muted); max-width: 70ch; }
+.ck-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; margin-bottom: 10px; }
+.ck-card:last-child { margin-bottom: 0; }
+.ck-card-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.ck-card-top .ck-ico { display: inline-flex; font-size: 15px; }
+.ck-card.pass .ck-ico { color: var(--success); }
+.ck-card.fail .ck-ico { color: var(--danger); }
+.ck-card.warn .ck-ico { color: var(--warning); }
+.ck-card.idle .ck-ico { color: var(--text-disabled); }
+.ck-card.fail { border-color: var(--danger); }
+.ck-card-name { font-weight: 500; }
+.ck-card .ck-act { margin-left: auto; }
+.ck-card-detail { margin: 7px 0 0; color: var(--text-muted); }
+.ck-card-detail code { font-size: 12.5px; }
+.badge.ok { border-color: var(--success); color: var(--success); background: rgba(61,115,23,.1); }
+.badge.bad { border-color: var(--danger); color: var(--danger); background: rgba(177,56,11,.08); }
+.badge.pend { border-color: var(--warning); color: #795600; background: rgba(240,171,0,.16); }
+
+.check-row { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 14px; max-width: 70ch; }
+.check-row input { margin-top: 3px; }
+.check-row .cr-hint { display: block; color: var(--text-subtle); font-size: 13px; }
+
+.draft-foot {
+  position: sticky; bottom: 0; z-index: 15;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 14px 24px; border-top: 1px solid var(--border);
+  background: var(--surface); border-radius: 0 0 var(--radius) var(--radius);
+}
+.draft-foot .spacer { flex: 1 1 auto; }
+.draft-foot-note { color: var(--text-subtle); font-size: 13px; }
+.yaml-pane { padding: 0 24px 16px; }
+.code-block .ykey { color: #79c0ff; }
+.code-block .ycom { color: var(--term-dim); }
+
+@media (max-width: 1000px) {
+  .draft-body { grid-template-columns: 1fr; }
+  .steps-rail { position: static; }
+  .rail-list { display: flex; flex-wrap: wrap; gap: 2px; }
+  .rail-list li { flex: 1 1 180px; }
+}
+@media (max-width: 900px) {
+  .draft-head, .draft-body, .draft-foot, .yaml-pane { padding-left: 16px; padding-right: 16px; }
 }
 
 /* feedback tab + assistant */
@@ -1256,9 +1393,54 @@ h4.sub-h {
         <select class="hosting-select" id="hostingSelect"></select>
         <div class="hb-facts" id="hostingFacts"></div>
         <div class="toolbar-spacer"></div>
+        <button class="btn btn-secondary" id="openSteps">Create hosted cluster (steps)</button>
         <button class="btn btn-primary" id="openWizard">Create hosted cluster</button>
       </div>
       <div id="hcpContent"></div>
+    </section>
+
+    <!-- ===== Create hosted cluster, as a draft page instead of a wizard =====
+         Same flow, same checks, same state.form as the modal wizard. The
+         difference is the shape: everything is on one page, collapsed into
+         groups, and nothing is gated behind a Next button. -->
+    <section id="panel-create-steps" hidden>
+      <div class="draft-head">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="#" id="stepsCrumb">Hosted control planes</a>
+          <span class="sep" aria-hidden="true">&rsaquo;</span>
+          <span id="stepsCrumbNow" aria-current="page">Untitled draft</span>
+        </nav>
+        <div class="draft-title-row">
+          <h1 class="page-title" id="stepsTitle">Untitled draft</h1>
+          <label class="switch" title="Read the draft as YAML">
+            <input type="checkbox" id="yamlToggle">
+            <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <span class="switch-label">YAML</span>
+          </label>
+        </div>
+        <div class="draft-sub" id="stepsSub"></div>
+      </div>
+
+      <div class="draft-body" id="stepsFormView">
+        <aside class="steps-rail">
+          <h2 class="rail-h">Steps</h2>
+          <ol class="rail-list" id="stepsRail"></ol>
+        </aside>
+        <div class="draft-main">
+          <div id="stepsProgress"></div>
+          <div id="stepsGroups"></div>
+        </div>
+      </div>
+
+      <div class="yaml-pane" id="stepsYamlView" hidden></div>
+
+      <div class="draft-foot">
+        <button class="btn btn-primary" id="stepsCreate">Create</button>
+        <button class="btn btn-outline" id="stepsSample">Fill sample values</button>
+        <button class="btn" id="stepsCancel">Cancel</button>
+        <span class="draft-foot-note" id="stepsFootNote"></span>
+        <span class="spacer"></span>
+      </div>
     </section>
   </main>
 </div>
@@ -1470,6 +1652,7 @@ h4.sub-h {
   var CRED_FIELDS = {
     pullSecret: { key: 'pullSecret', label: 'Pull secret', group: 'Credentials', type: 'textarea',
       rows: 4, required: true, secret: true, flag: '--pull-secret', cliFile: './pull-secret.json',
+      secretSuffix: '-pull-secret', secretKey: '.dockerconfigjson', secretType: 'kubernetes.io/dockerconfigjson',
       placeholder: '{"auths":{"cloud.openshift.com":{"auth":"…","email":"…"}}}',
       note: 'Paste the contents of your pull secret. Written to <code>secret/&lt;name&gt;-pull-secret</code>.',
       def: '{"auths":{"cloud.openshift.com":{"auth":"b3BlbnNoaWZ0LXJlbGVhc2UtZGV2…","email":"you@example.com"},' +
@@ -1477,18 +1660,14 @@ h4.sub-h {
 
     sshKey: { key: 'sshKey', label: 'SSH public key', group: 'Credentials', type: 'textarea',
       rows: 3, required: true, flag: '--ssh-key', cliFile: './id_rsa.pub',
+      secretSuffix: '-ssh-key', secretKey: 'id_rsa.pub', secretType: 'Opaque',
       placeholder: 'ssh-rsa AAAAB3NzaC1yc2E… you@example.com',
       note: 'Authorizes you on the worker nodes. Set on <code>HostedCluster.spec.sshKey</code>.',
       def: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7vbqajDhA8l1kZxPhNHGUkDFDQGpCNhWTqk2F4cI8 you@example.com' },
 
-    sshPrivateKey: { key: 'sshPrivateKey', label: 'SSH private key', group: 'Credentials', type: 'textarea',
-      rows: 4, secret: true, optional: true,
-      placeholder: '-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----',
-      note: 'Optional. No CLI flag — kept in the cluster secret so ACM can reach the nodes.',
-      def: '' },
-
     stsCreds: { key: 'stsCreds', label: 'STS credentials', group: 'Credentials', type: 'textarea',
       rows: 4, required: true, secret: true, flag: '--sts-creds', cliFile: './sts-creds.json',
+      secretSuffix: '-sts-creds', secretKey: 'credentials.json', secretType: 'Opaque',
       placeholder: '{"Credentials":{"AccessKeyId":"…","SecretAccessKey":"…","SessionToken":"…"}}',
       note: 'Output of <code>aws sts assume-role</code>. Short-lived — paste a fresh one.',
       def: '{"Credentials":{"AccessKeyId":"ASIAZZZEXAMPLEKEYID","SecretAccessKey":"wJalrXUtnFEMI/K7MDENG/bPxRfi…",' +
@@ -1503,7 +1682,7 @@ h4.sub-h {
         { key: 'region', label: 'Region', type: 'select', def: 'us-east-1', flag: '--region',
           options: ['us-east-1', 'us-east-2', 'us-west-2', 'eu-central-1'] },
 
-        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey, CRED_FIELDS.sshPrivateKey, CRED_FIELDS.stsCreds,
+        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey, CRED_FIELDS.stsCreds,
 
         { key: 'roleArn', label: 'Role ARN', group: 'AWS account', type: 'text',
           def: 'arn:aws:iam::273233148990:role/yikim-hcp-cli-role', flag: '--role-arn' },
@@ -1529,7 +1708,7 @@ h4.sub-h {
       detail: [
         { key: 'storageClass', label: 'Root volume storage class', type: 'text',
           def: 'ocs-storagecluster-ceph-rbd', flag: '--root-volume-storage-class' },
-        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey, CRED_FIELDS.sshPrivateKey
+        CRED_FIELDS.pullSecret, CRED_FIELDS.sshKey
       ],
       nodePool: [
         { key: 'cores', label: 'vCPU cores', type: 'number', def: 2, min: 1, max: 32, flag: '--cores' },
@@ -1912,7 +2091,6 @@ h4.sub-h {
       if (!v) return false;
       if (fld.key === 'pullSecret') return !/^\s*\{/.test(v) || v.indexOf('"auths"') === -1;
       if (fld.key === 'sshKey') return !/^(ssh-(rsa|ed25519|dss)|ecdsa-sha2-)/.test(v);
-      if (fld.key === 'sshPrivateKey') return !/BEGIN [A-Z ]*PRIVATE KEY/.test(v);
       if (fld.key === 'stsCreds') return !/^\s*\{/.test(v);
       return false;
     });
@@ -2036,6 +2214,7 @@ h4.sub-h {
       '<span class="fact ' + (hc.admin ? '' : 'bad') + '">access <b>' + (hc.admin ? 'admin' : 'view only') + '</b></span>';
 
     $('openWizard').disabled = !hc.available || !hc.admin;
+    $('openSteps').disabled = !hc.available || !hc.admin;
 
     if (state.detail) { renderDetail(); return; }
 
@@ -2114,6 +2293,57 @@ h4.sub-h {
     { v: 'Importing',       note: 'ManagedCluster created with klusterlet-deploy-mode=Hosted — klusterlet applying' },
     { v: 'Imported to hub', note: 'ManagedCluster Available=True — the cluster is now in the Cluster list' }
   ];
+
+  /* Pasted credentials are not files, and `hcp` only reads files. So before the
+     job can run, the hub writes each pasted value to an object on the hosting
+     cluster and the job mounts those as a projected volume — the paths in the
+     command (./pull-secret.json and friends) are what it mounts.
+
+     Secrets, not ConfigMaps: a ConfigMap hands its contents to anyone who can
+     read the namespace, and all three of these are credentials. */
+  function credFiles(h) {
+    var plat = platformById(h.platform || 'aws');
+    var f = h.form || {};
+    return (plat.detail || []).filter(function (fld) {
+      return fld.type === 'textarea' && fld.cliFile && fld.secretSuffix;
+    }).map(function (fld) {
+      var v = String(f[fld.key] === undefined ? '' : f[fld.key]);
+      return { label: fld.label, file: fld.cliFile.replace('./', ''),
+        secret: h.name + fld.secretSuffix, secretKey: fld.secretKey,
+        secretType: fld.secretType, bytes: v.length, flag: fld.flag };
+    });
+  }
+
+  function filesPanelHtml(h, files, done) {
+    var plat = platformById(h.platform || 'aws');
+    if (!files.length) {
+      return '<div class="job-panel"><h3>Credential files</h3>' +
+        '<p class="job-sub">' + esc(plat.label) + ' takes no pasted credentials, so the job mounts nothing.</p></div>';
+    }
+    var rows = files.map(function (fl, i) {
+      var st = i < done ? 'ok' : (i === done ? 'busy' : 'wait');
+      return '<li class="cond ' + st + '"><span class="cond-dot">' + (st === 'ok' ? '✓' : '') + '</span>' +
+        '<span class="cond-body">' +
+          '<span class="cond-name"><code>/credentials/' + esc(fl.file) + '</code></span>' +
+          '<span class="cond-note">secret/' + esc(fl.secret) + ' · key <code>' + esc(fl.secretKey) + '</code>' +
+            (fl.bytes ? ' · ' + byteLabel(fl.bytes) : '') + '</span>' +
+          '<span class="cond-note">' + (st === 'ok'
+            ? 'Created · mounted read-only · passed as <code>' + esc(fl.flag) + '</code>'
+            : st === 'busy' ? 'Writing the Secret on ' + esc(state.hostingCluster) + '…'
+                            : 'Queued') + '</span>' +
+        '</span></li>';
+    }).join('');
+    return '<div class="job-panel">' +
+      '<h3>Credential files</h3>' +
+      '<p class="job-sub">' + (done < files.length
+        ? done + ' of ' + files.length + ' created'
+        : 'all ' + files.length + ' mounted at /credentials') + '</p>' +
+      '<ul class="conds">' + rows + '</ul>' +
+      '<p class="panel-foot">' + (done < files.length
+        ? 'The job does not start until every file is in place — <code>hcp</code> would exit immediately on a missing path.'
+        : 'Projected into the job read-only at <code>/credentials</code>. Secrets rather than ConfigMaps: a ConfigMap is readable by anyone with get on the namespace.') +
+      '</p></div>';
+  }
 
   function pad(n) { return n < 10 ? '0' + n : String(n); }
   function padr(s, w) { while (s.length < w) s += ' '; return s; }
@@ -2322,7 +2552,8 @@ h4.sub-h {
     state.detail = name;
     state.log = buildJobLog(h, state.hostingCluster);
     var live = h.state === 'Progressing';
-    state.logShown = live ? 1 : state.log.length;
+    state.files = live ? 0 : credFiles(h).length;
+    state.logShown = live ? 0 : state.log.length;
     state.cp = live ? 0 : 1;
     state.imp = h.imported === 'Imported' ? 2 : (h.imported === 'Importing' ? 1 : 0);
     state.postTick = 0;
@@ -2340,6 +2571,14 @@ h4.sub-h {
     stopStream();
     state.timer = setInterval(function () {
       if (state.paused) return;
+
+      /* Nothing runs until the pasted credentials exist as files on the job. */
+      var subj = findHosted(state.hostingCluster, state.detail);
+      if (subj && state.files < credFiles(subj).length) {
+        state.files += 1;
+        renderDetail();
+        return;
+      }
       if (state.logShown < state.log.length) { state.logShown += 1; renderDetail(); return; }
 
       /* The CLI has exited. From here the console is polling the API, not tailing
@@ -2402,6 +2641,9 @@ h4.sub-h {
     var running = state.logShown < state.log.length;
     var phaseNow = lines.length ? lines[lines.length - 1].p : 0;
     var elapsed = lines.length ? lines[lines.length - 1].t : 0;
+    var files = credFiles(h);
+    var filesDone = Math.min(state.files == null ? files.length : state.files, files.length);
+    var filesPending = filesDone < files.length;
 
     var st = h.state === 'Available' ? 'ready' : (h.state === 'Degraded' ? 'danger' : 'progress');
     var head =
@@ -2430,7 +2672,8 @@ h4.sub-h {
 
     var plat = platformById(h.platform || 'aws');
     var phaseHtml = phasesFor(plat).map(function (p, i) {
-      var cls = i < phaseNow ? 'done' : (i === phaseNow ? (running ? 'active' : 'done') : 'pending');
+      var cls = filesPending ? 'pending'
+              : i < phaseNow ? 'done' : (i === phaseNow ? (running ? 'active' : 'done') : 'pending');
       var at = null;
       for (var k = 0; k < lines.length; k++) { if (lines[k].p === i) { at = lines[k].t; break; } }
       return '<li class="phase ' + cls + '"><span class="ph-dot">' + (cls === 'done' ? '✓' : '') + '</span>' +
@@ -2489,13 +2732,17 @@ h4.sub-h {
 
     var body =
       '<div class="job-wrap">' +
-        '<div class="job-panel">' +
-          '<h3>Provisioning job</h3>' +
-          '<p class="job-sub">job/hcp-create-' + esc(name) + ' · ' +
-            (running ? 'running · ' + elapsed + 's elapsed'
-                     : 'hcp exited after ' + state.log[state.log.length - 1].t + 's') + '</p>' +
-          '<ul class="phases">' + phaseHtml + '</ul>' +
-          postHtml +
+        '<div class="job-col">' +
+          filesPanelHtml(h, files, filesDone) +
+          '<div class="job-panel">' +
+            '<h3>Provisioning job</h3>' +
+            '<p class="job-sub">job/hcp-create-' + esc(name) + ' · ' +
+              (filesPending ? 'waiting for the credential volume'
+                : running ? 'running · ' + elapsed + 's elapsed'
+                          : 'hcp exited after ' + state.log[state.log.length - 1].t + 's') + '</p>' +
+            '<ul class="phases">' + phaseHtml + '</ul>' +
+            postHtml +
+          '</div>' +
         '</div>' +
         jobTerminal(state.hostingCluster, null) +
       '</div>';
@@ -2880,6 +3127,733 @@ h4.sub-h {
   }
 
   /* ---------------- wizard ---------------- */
+  /* ================= create hosted cluster — the draft page =================
+     A second way into exactly the same create flow. The wizard above walks you
+     through five steps and will not let you past a step whose checks fail; this
+     page puts the whole draft on one screen, collapsed into groups, and gates
+     nothing — fill the groups in whatever order you like and create when the
+     Progress card says there is nothing left.
+
+     It shares state.form, PLATFORMS and computeChecks() with the wizard, so the
+     two surfaces cannot drift apart. What is new here is the split between
+     checks the hub can run for you and checks only you can confirm.
+  */
+
+  var SGROUPS = [
+    { id: 'notes',    label: 'Notes',          optional: true },
+    { id: 'start',    label: 'Hosting cluster' },
+    { id: 'infra',    label: 'Infrastructure' },
+    /* Cluster details comes before Prerequisites because the checks read it:
+       the name check has nothing to ask the hosting cluster until the name
+       above it has been filled in. */
+    { id: 'details',  label: 'Cluster details' },
+    { id: 'prereq',   label: 'Prerequisites' },
+    { id: 'nodes',    label: 'Node pool' },
+    { id: 'network',  label: 'Networking' },
+    { id: 'identity', label: 'Identity & import', optional: true },
+    { id: 'review',   label: 'Review' }
+  ];
+  function sgroups() {
+    var p = platformById(state.form.platform);
+    return SGROUPS.filter(function (g) { return !(g.id === 'nodes' && p.noNodePool); });
+  }
+  function sgroupById(id) {
+    for (var i = 0; i < SGROUPS.length; i++) if (SGROUPS[i].id === id) return SGROUPS[i];
+    return SGROUPS[0];
+  }
+
+  /* Networking is the same shape on every platform bar the AWS endpoint access,
+     so it is a small registry of its own rather than another block in PLATFORMS. */
+  function netFields(platId) {
+    var out = [];
+    if (platId === 'aws') {
+      out.push({ key: 'publish', label: 'API server publishing', type: 'select', def: 'Public',
+        flag: '--endpoint-access', options: ['Public', 'PublicAndPrivate', 'Private'] });
+    }
+    out.push({ key: 'clusterCidr', label: 'Cluster network CIDR', type: 'text', def: '10.132.0.0/14', flag: '--cluster-cidr' });
+    out.push({ key: 'serviceCidr', label: 'Service network CIDR', type: 'text', def: '172.31.0.0/16', flag: '--service-cidr' });
+    return out;
+  }
+  var NOTE_FIELD = { key: 'notes', label: 'Draft notes', type: 'textarea', rows: 3, optional: true,
+    placeholder: 'Why this cluster exists, who asked for it, when it can go away.',
+    note: 'Kept on the HostedCluster as <code>hcp.ocm.io/notes</code>. Never sent to the CLI.' };
+
+  /* Which checks the hub can run itself. Each one is a row of computeChecks(),
+     so the wizard rail and this page can never disagree about a result — the
+     only thing this page adds is that a hub-side check has to be *run*. */
+  var AUTO_CHECKS = [
+    { id: 'reach', idx: 0, title: 'Hosting cluster is reachable',
+      about: 'The hub asks cluster-proxy whether the ManagedCluster is Available before it forwards anything to it.' },
+    { id: 'admin', idx: 1, title: 'You have admin on the hosting cluster',
+      about: 'Reads your clusterview UserPermission for <code>managedcluster:admin</code> on this cluster.' },
+    { id: 'plat', idx: 2, title: 'Platform is enabled on the hosting cluster',
+      about: 'The HyperShift operator over there only reconciles the platforms its providers were built for.' },
+    { id: 'name', idx: 3, title: 'Name is free on the hosting cluster',
+      about: 'Asks the hosting cluster whether a HostedCluster of this name already exists in the namespace.' },
+    { id: 'arch', idx: 5, title: 'Node pool architecture matches',
+      about: 'A single-arch release image has to match the hosting cluster. A <code>-multi</code> image lifts this.' }
+  ];
+  function autoById(id) {
+    for (var i = 0; i < AUTO_CHECKS.length; i++) if (AUTO_CHECKS[i].id === id) return AUTO_CHECKS[i];
+    return null;
+  }
+  /* What a check's answer depends on. When this changes after a run, the answer
+     on screen is about a draft that no longer exists, so it is marked stale. */
+  function checkSig(id) {
+    var f = state.form;
+    if (id === 'reach' || id === 'admin') return f.hostingCluster;
+    if (id === 'plat') return f.hostingCluster + '|' + f.platform;
+    if (id === 'name') return f.hostingCluster + '|' + f.namespace + '|' + f.name;
+    /* the architecture check compares the node pool against the hosting cluster's own arch */
+    return f.arch + '|' + f.releaseImage + '|' + f.platform + '|' + f.hostingCluster;
+  }
+  function autoState(id) {
+    var st = state.steps;
+    if (st.busy[id]) return 'running';
+    /* The name check has nothing to ask the hosting cluster until there is a
+       name, so it waits on a field rather than on you pressing Run. */
+    if (computeChecks()[autoById(id).idx].state === 'pending') return 'wait';
+    if (!st.run[id]) return 'notrun';
+    if (st.sig[id] !== checkSig(id)) return 'stale';
+    return computeChecks()[autoById(id).idx].state === 'fail' ? 'fail' : 'pass';
+  }
+
+  /* What the hub cannot see. These live outside the cluster — in DNS, in an AWS
+     account, in the hosting cluster's spare capacity — so the page can only tell
+     you what to look at and record that you looked. */
+  function manualChecks() {
+    var f = state.form;
+    if (platformById(f.platform).id === 'kubevirt') {
+      return [
+        { id: 'cnv', title: 'OpenShift Virtualization is healthy on ' + f.hostingCluster,
+          how: 'The hub sees a ManagedCluster, not the operator inside it. Check that <code>HyperConverged</code> is Available before you ask for node VMs.' },
+        { id: 'sc', title: 'Storage class can back the node volumes',
+          how: 'Every worker takes a ' + esc(f.rootVolumeSize || 32) + ' GiB root volume from <code>' + esc(f.storageClass || '—') + '</code>. ReadWriteMany is needed if you want to live-migrate them.' },
+        { id: 'cap', title: 'Hosting cluster has the spare CPU and memory',
+          how: 'This draft asks for ' + esc(f.replicas || 0) + ' × ' + esc(f.cores || 0) + ' vCPU and ' + esc(f.memory || '—') + '. Nothing on the hub reserves it.' }
+      ];
+    }
+    return [
+      { id: 'dns', title: 'Base domain is delegated to this AWS account',
+        how: 'A public hosted zone for <code>' + esc(f.baseDomain || '<base domain>') + '</code> has to exist in the account behind the role ARN, and the parent domain has to point its NS records at it.' },
+      { id: 'oidc', title: 'OIDC bucket serves its documents anonymously',
+        how: 'Workloads in the hosted cluster fetch <code>' + esc(f.oidcBucket || '<bucket>') + '/.well-known/openid-configuration</code> with no credentials, so the bucket policy has to allow a public GET.' },
+      { id: 'quota', title: 'Account has room in ' + esc(f.region || 'the region'),
+        how: 'This draft takes a NAT gateway, an Elastic IP and ' + esc(f.replicas || 0) + ' × <code>' + esc(f.instanceType || '—') + '</code> instances. Service quotas are not visible to the hub.' }
+    ];
+  }
+
+  /* ---- what each group still wants ---- */
+  function groupReq(id) {
+    var f = state.form, plat = platformById(f.platform), out = [];
+    var add = function (key, label, ok) { out.push({ key: key, label: label, ok: !!ok }); };
+    var filled = function (k) { return String(f[k] === undefined ? '' : f[k]).trim() !== ''; };
+
+    if (id === 'start') add('hostingCluster', 'Hosting cluster', f.hostingCluster);
+    if (id === 'infra') add('platform', 'Platform', f.platform);
+    if (id === 'details') {
+      add('name', 'Cluster name', f.name && DNS1123.test(f.name));
+      add('namespace', 'Namespace', filled('namespace'));
+      add('releaseImage', 'Release image', filled('releaseImage'));
+      (plat.detail || []).forEach(function (fld) {
+        if (fld.required || (fld.type !== 'textarea' && !fld.optional)) add(fld.key, fld.label, filled(fld.key));
+      });
+    }
+    if (id === 'nodes' && !plat.noNodePool) {
+      add('replicas', 'Replicas', f.replicas !== '' && f.replicas !== null && f.replicas !== undefined);
+      add('arch', 'Architecture', f.arch);
+      (plat.nodePool || []).forEach(function (fld) { add(fld.key, fld.label, filled(fld.key)); });
+    }
+    if (id === 'network') netFields(plat.id).forEach(function (fld) { add(fld.key, fld.label, filled(fld.key)); });
+    return out;
+  }
+  function reqOpen(id) {
+    return groupReq(id).filter(function (r) { return !r.ok; }).length;
+  }
+  /* A check counts as complete when the hub has run it and it passed, or when
+     you have confirmed a manual one. Stale counts as not complete. */
+  function checkTally() {
+    var done = 0, total = AUTO_CHECKS.length;
+    AUTO_CHECKS.forEach(function (c) { if (autoState(c.id) === 'pass') done++; });
+    manualChecks().forEach(function (m) { total++; if (state.steps.manual[m.id]) done++; });
+    return { done: done, total: total };
+  }
+  function groupOpenCount(id) {
+    if (id === 'prereq') { var t = checkTally(); return t.total - t.done; }
+    return reqOpen(id);
+  }
+  function groupStatus(id) {
+    var g = sgroupById(id), open = groupOpenCount(id);
+    if (id === 'review') {
+      var left = 0;
+      sgroups().forEach(function (x) { left += reqOpen(x.id); });
+      var tally = checkTally();
+      var ready = left === 0 && tally.done === tally.total;
+      return { done: ready, sub: ready ? 'Ready to create' : 'Not ready yet',
+        badge: ready ? 'Ready' : 'Not ready', badgeKind: ready ? 'ok' : 'pend' };
+    }
+    if (id === 'prereq') {
+      var t = checkTally();
+      return { done: open === 0, sub: open === 0 ? 'All ' + t.total + ' complete' : open + ' open',
+        badge: t.done + '/' + t.total + ' checks complete', badgeKind: open === 0 ? 'ok' : 'pend' };
+    }
+    var reqs = groupReq(id);
+    if (!reqs.length) {
+      var touched = id === 'notes' ? String(state.form.notes || '').trim() !== ''
+                                   : String(state.form.extraLabels || '').trim() !== '' || state.form.clusterSet !== 'default';
+      return { done: true, idle: !touched, sub: touched ? 'Set' : 'Optional',
+        badge: g.optional ? 'Optional' : '', badgeKind: '' };
+    }
+    var ok = reqs.length - open;
+    return { done: open === 0, sub: open === 0 ? 'Complete' : ok + '/' + reqs.length + ' fields',
+      badge: id === 'start' ? state.form.hostingCluster
+           : id === 'infra' ? platformById(state.form.platform).label
+           : open === 0 ? 'Complete' : ok + '/' + reqs.length + ' fields',
+      badgeKind: open === 0 ? '' : 'pend' };
+  }
+
+  /* ---- open / close ---- */
+  function openSteps() {
+    state.form = {
+      hostingCluster: state.hostingCluster,
+      name: '', namespace: 'clusters', platform: 'aws',
+      releaseImage: 'quay.io/openshift-release-dev/ocp-release:4.19.12-x86_64',
+      replicas: 2, arch: 'amd64',
+      notes: '', clusterSet: 'default', extraLabels: '', autoImport: true
+    };
+    applyPlatformDefaults(state.form, 'aws');
+    blankSecrets();
+    netDefaults();
+    state.steps = {
+      open: { prereq: true, details: true }, cur: 'start', yaml: false,
+      run: {}, sig: {}, manual: {}, busy: {}, touched: {}, lock: 0, goto: null
+    };
+    closeWizard();
+    lcClose();
+    stopStream();
+    state.detail = null;
+    /* The wizard body and this page both build ids from the field keys, so only
+       one of them may be in the document at a time. */
+    $('wizBody').innerHTML = '';
+    $('yamlToggle').checked = false;
+    showStepsPage(true);
+    renderSteps();
+    window.scrollTo(0, 0);
+  }
+  function closeSteps() {
+    if (!state.steps) return;
+    state.steps = null;
+    $('stepsGroups').innerHTML = '';
+    showStepsPage(false);
+  }
+  function showStepsPage(on) {
+    document.querySelector('.page-head').hidden = on;
+    document.querySelectorAll('main.content > section[role="tabpanel"]').forEach(function (p) {
+      if (on) { p.dataset.wasOpen = p.hidden ? '' : '1'; p.hidden = true; }
+      else { p.hidden = p.dataset.wasOpen !== '1'; }
+    });
+    $('panel-create-steps').hidden = !on;
+  }
+  /* A draft starts empty where the wizard starts pre-filled: the Progress card
+     has to be counting something real. Fill sample values puts the demo data back. */
+  function blankSecrets() {
+    platformFields(state.form.platform).forEach(function (fld) {
+      if (fld.type === 'textarea') state.form[fld.key] = '';
+    });
+  }
+  function netDefaults() {
+    netFields(state.form.platform).forEach(function (fld) {
+      if (state.form[fld.key] === undefined || state.form[fld.key] === '') state.form[fld.key] = fld.def;
+    });
+  }
+  function fillSample() {
+    var f = state.form;
+    if (!f.name) f.name = 'dev-04';
+    platformFields(f.platform).forEach(function (fld) {
+      if (fld.type === 'textarea' && !String(f[fld.key] || '').trim() && fld.def) f[fld.key] = fld.def;
+      if (fld.def !== undefined && (f[fld.key] === undefined || f[fld.key] === '')) f[fld.key] = fld.def;
+    });
+    netDefaults();
+    renderSteps();
+    toast('Sample values filled in. Nothing has been created.');
+  }
+
+  /* ---- running the hub-side checks ---- */
+  function runChecks(ids) {
+    var st = state.steps;
+    ids.forEach(function (id) { st.busy[id] = true; });
+    renderSteps();
+    setTimeout(function () {
+      if (!state.steps) return;
+      ids.forEach(function (id) {
+        delete state.steps.busy[id];
+        state.steps.run[id] = true;
+        state.steps.sig[id] = checkSig(id);
+      });
+      renderSteps();
+    }, 750);
+  }
+
+  /* ---- render ---- */
+  function renderSteps() {
+    if (!state.steps) return;
+    var f = state.form, plat = platformById(f.platform);
+    var named = f.name && DNS1123.test(f.name) ? f.name : 'Untitled draft';
+
+    $('stepsTitle').textContent = named;
+    $('stepsCrumbNow').textContent = named;
+    $('stepsSub').innerHTML =
+      '<span class="pill-draft">Draft</span>' +
+      '<button type="button" class="chip-btn" id="stepsReset">Reset to empty</button>' +
+      '<span>' + esc(plat.label) + ' &middot; hosting cluster ' + esc(f.hostingCluster) + '</span>';
+
+    var groups = sgroups();
+    $('stepsRail').innerHTML = groups.map(function (g) {
+      var st = groupStatus(g.id);
+      var ico = st.done ? '<span class="rs-icon done">' + ICON.ready + '</span>'
+                        : '<span class="rs-icon open">' + ICON.warn + '</span>';
+      return '<li' + (state.steps.cur === g.id ? ' class="on"' : '') + '>' +
+        '<button type="button" data-sgoto="' + g.id + '">' + ico +
+        '<span><span class="rs-name">' + esc(g.label) + '</span>' +
+        '<span class="rs-sub">' + esc(st.sub) + '</span></span></button></li>';
+    }).join('');
+
+    var fieldsOpen = 0;
+    groups.forEach(function (g) { fieldsOpen += reqOpen(g.id); });
+    var t = checkTally();
+    $('stepsProgress').innerHTML =
+      '<div class="progress-card"><h3>Progress</h3><div class="prog-grid">' +
+        progStat(fieldsOpen, 'required fields not complete') +
+        progStat(t.total - t.done, 'checks not complete') +
+        '<div><div class="prog-num' + (t.done === t.total ? ' done' : '') + '">' + t.done + '/' + t.total + '</div>' +
+          '<div class="prog-lbl">checks complete</div></div>' +
+      '</div></div>';
+
+    $('stepsGroups').innerHTML = groups.map(function (g) {
+      var st = groupStatus(g.id), isOpen = !!state.steps.open[g.id];
+      var act = '';
+      if (g.id === 'infra') {
+        act = '<button type="button" class="btn btn-secondary btn-sm" data-srun="plat">' +
+          (state.steps.busy.plat ? 'Running…' : 'Run check') + '</button>';
+      }
+      return '<section class="sgroup' + (isOpen ? ' open' : '') + '" id="sg_' + g.id + '">' +
+        '<div class="sgroup-head">' +
+          '<button type="button" class="sg-toggle" data-stoggle="' + g.id + '" aria-expanded="' + isOpen + '" aria-controls="sgb_' + g.id + '">' +
+            '<span class="sg-caret" aria-hidden="true">' +
+              '<svg class="icon" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"/></svg>' +
+            '</span>' +
+            '<span class="sg-title">' + esc(g.label) + '</span>' +
+            (st.badge ? '<span class="badge ' + st.badgeKind + '" id="sgb_badge_' + g.id + '">' + esc(st.badge) + '</span>' : '') +
+          '</button>' +
+          (act ? '<div class="sg-actions">' + act + '</div>' : '') +
+        '</div>' +
+        (isOpen ? '<div class="sgroup-body" id="sgb_' + g.id + '">' + stepsGroupBody(g.id) + '</div>' : '') +
+      '</section>';
+    }).join('');
+
+    renderStepsFoot();
+    stepsScrollSpy();
+    if (state.steps.yaml) $('stepsYamlView').innerHTML = yamlPaneHtml();
+  }
+  function progStat(n, label) {
+    return '<div><div class="prog-num' + (n ? ' open' : ' done') + '">' + n + '</div>' +
+      '<div class="prog-lbl">' + label + '</div></div>';
+  }
+
+  /* Typing must not rebuild the group that holds the caret, so the light pass
+     touches only the rail, the Progress card, the head badges and the footer. */
+  function renderStepsLight() {
+    if (!state.steps) return;
+    var groups = sgroups(), fieldsOpen = 0;
+    groups.forEach(function (g) { fieldsOpen += reqOpen(g.id); });
+    var t = checkTally();
+    $('stepsRail').innerHTML = groups.map(function (g) {
+      var st = groupStatus(g.id);
+      var ico = st.done ? '<span class="rs-icon done">' + ICON.ready + '</span>'
+                        : '<span class="rs-icon open">' + ICON.warn + '</span>';
+      return '<li' + (state.steps.cur === g.id ? ' class="on"' : '') + '>' +
+        '<button type="button" data-sgoto="' + g.id + '">' + ico +
+        '<span><span class="rs-name">' + esc(g.label) + '</span>' +
+        '<span class="rs-sub">' + esc(st.sub) + '</span></span></button></li>';
+    }).join('');
+    $('stepsProgress').innerHTML =
+      '<div class="progress-card"><h3>Progress</h3><div class="prog-grid">' +
+        progStat(fieldsOpen, 'required fields not complete') +
+        progStat(t.total - t.done, 'checks not complete') +
+        '<div><div class="prog-num' + (t.done === t.total ? ' done' : '') + '">' + t.done + '/' + t.total + '</div>' +
+          '<div class="prog-lbl">checks complete</div></div>' +
+      '</div></div>';
+    groups.forEach(function (g) {
+      var el = $('sgb_badge_' + g.id);
+      if (!el) return;
+      var st = groupStatus(g.id);
+      el.textContent = st.badge;
+      el.className = 'badge ' + st.badgeKind;
+    });
+    /* Typing a new name makes the name check stale, so the card has to say so.
+       Nothing in this group holds focus, so rebuilding it costs nothing. */
+    if (state.steps.open.prereq && $('sgb_prereq')) $('sgb_prereq').innerHTML = prereqBody();
+    var nameField = $('dName') && $('dName').closest('.field');
+    if (nameField) nameField.classList.toggle('invalid', computeChecks()[3].state === 'fail');
+    renderStepsFoot();
+  }
+
+  function renderStepsFoot() {
+    var groups = sgroups(), fieldsOpen = 0;
+    groups.forEach(function (g) { fieldsOpen += reqOpen(g.id); });
+    var t = checkTally();
+    var failed = AUTO_CHECKS.filter(function (c) { return autoState(c.id) === 'fail'; }).length;
+    var ready = fieldsOpen === 0 && t.done === t.total;
+    $('stepsCreate').disabled = !ready;
+    $('stepsFootNote').textContent = ready
+      ? 'Posts the HostedCluster to ' + state.form.hostingCluster + ' through the hub proxy.'
+      : failed ? failed + (failed === 1 ? ' check failed' : ' checks failed') + ' · ' + fieldsOpen + ' required fields left'
+               : fieldsOpen + ' required fields and ' + (t.total - t.done) +
+                 ((t.total - t.done) === 1 ? ' check' : ' checks') + ' left';
+  }
+
+  /* ---- group bodies ---- */
+  function stepsGroupBody(id) {
+    var f = state.form, plat = platformById(f.platform), host = hostingByName(f.hostingCluster);
+
+    if (id === 'notes') {
+      return '<p class="lede">Nothing here reaches the hosting cluster. It is for whoever finds this ' +
+        'cluster in six months and wonders what it is.</p>' +
+        '<div class="field-row">' + fieldHtml(NOTE_FIELD, f) + '</div>';
+    }
+
+    if (id === 'start') {
+      return '<p class="lede">The hub proxies every request to one hosting cluster — each call carries ' +
+        '<code>?hostingCluster=</code>. Changing it here re-runs the checks that depend on it.</p>' +
+        HOSTING_CLUSTERS.map(function (h) {
+          var blocked = !h.available || !h.admin;
+          return '<button type="button" class="radio-card ' + (f.hostingCluster === h.name ? 'selected' : '') +
+            (blocked ? ' blocked' : '') + '" data-hosting="' + esc(h.name) + '">' +
+            '<span class="rc-main"><span class="rc-name">' + esc(h.name) + (h.isHub ? ' (hub)' : '') + '</span>' +
+            '<span class="rc-facts">' +
+              '<span class="fact ' + (h.available ? 'ok' : 'bad') + '">' + (h.available ? 'Available' : 'Unavailable') + '</span>' +
+              '<span class="fact">' + esc(h.arch) + '</span>' +
+              '<span class="fact">operator ' + esc(h.operator) + '</span>' +
+              '<span class="fact ' + (h.admin ? '' : 'bad') + '">' + (h.admin ? 'admin' : 'view only') + '</span>' +
+              '<span class="fact">platforms <b>' + esc(h.platforms.join(', ')) + '</b></span>' +
+            '</span></span></button>';
+        }).join('');
+    }
+
+    if (id === 'infra') {
+      return '<p class="lede">The platform decides what a worker node <em>is</em>. It is set on ' +
+        '<code>HostedCluster.spec.platform.type</code> and cannot be changed afterwards, so it also decides ' +
+        'which fields the rest of this page asks for.</p>' +
+        PLATFORMS.map(function (p) {
+          var planned = p.status === 'planned';
+          var unsupported = !planned && host && host.platforms.indexOf(p.id) === -1;
+          var blocked = planned || unsupported;
+          var note = planned ? 'Planned — not offered from the hub yet'
+                   : unsupported ? 'Not enabled on ' + host.name : p.desc;
+          return '<button type="button" class="radio-card ' + (f.platform === p.id ? 'selected' : '') +
+            (blocked ? ' blocked' : '') + '" data-platform="' + esc(p.id) + '"' + (blocked ? ' disabled' : '') + '>' +
+            '<span class="rc-main"><span class="rc-name">' + esc(p.label) + ' <span class="chip">' + esc(p.id) + '</span></span>' +
+            '<span class="rc-facts"><span class="fact' + (blocked ? ' bad' : '') + '">' + esc(note) + '</span>' +
+            (blocked ? '' : '<span class="fact">hcp from-hub create <b>' + esc(p.cli) + '</b></span>') +
+            '</span></span></button>';
+        }).join('');
+    }
+
+    if (id === 'prereq') return prereqBody();
+
+    if (id === 'review') {
+      var left = 0;
+      sgroups().forEach(function (x) { left += reqOpen(x.id); });
+      var tally = checkTally();
+      var platRows = (plat.detail || []).map(function (fld) {
+        return '<dt>' + esc(fld.label) + '</dt><dd' + (fld.secret ? ' class="muted"' : '') + '>' +
+          esc(fieldDisplay(fld, f[fld.key])) + '</dd>';
+      }).join('');
+      var netRows = netFields(plat.id).map(function (fld) {
+        return '<dt>' + esc(fld.label) + '</dt><dd>' + esc(f[fld.key] === undefined ? '—' : f[fld.key]) + '</dd>';
+      }).join('');
+      var nodeRow = plat.noNodePool
+        ? '<dt>Node pool</dt><dd>None — control plane only</dd>'
+        : '<dt>Node pool</dt><dd>' + esc(f.replicas) + ' × ' + esc(f.arch) +
+            (plat.nodePool || []).map(function (fld) {
+              return ' · ' + esc(fld.label) + ' ' + esc(f[fld.key]);
+            }).join('') + '</dd>';
+      return '<p class="lede">' + (left === 0 && tally.done === tally.total
+          ? 'Nothing is outstanding. Create posts the HostedCluster to ' + esc(f.hostingCluster) + ' through the hub proxy.'
+          : left + ' required ' + (left === 1 ? 'field' : 'fields') + ' and ' + (tally.total - tally.done) +
+            ' ' + ((tally.total - tally.done) === 1 ? 'check' : 'checks') + ' are still outstanding above.') +
+        '</p>' +
+        '<dl class="review-grid">' +
+          '<dt>Hosting cluster</dt><dd>' + esc(f.hostingCluster) + '</dd>' +
+          '<dt>Name</dt><dd>' + esc(f.name || '—') + '</dd>' +
+          '<dt>Namespace</dt><dd>' + esc(f.namespace) + '</dd>' +
+          '<dt>Platform</dt><dd>' + esc(plat.label) + ' <span class="chip">' + esc(plat.id) + '</span></dd>' +
+          platRows + netRows +
+          '<dt>Release image</dt><dd>' + esc(f.releaseImage) + '</dd>' +
+          nodeRow +
+          '<dt>Cluster set</dt><dd>' + esc(f.clusterSet) +
+            (String(f.extraLabels || '').trim() ? ' · <span class="chip">' + esc(f.extraLabels) + '</span>' : '') + '</dd>' +
+          '<dt>Label stamped</dt><dd><span class="chip">hcp.ocm.io/created-via=hcp-from-hub</span></dd>' +
+        '</dl>' +
+        '<h4 class="sub-h">Equivalent CLI</h4>' +
+        '<p class="lede">The same draft, run by hand against the hub. Pasted credentials appear as the ' +
+          'file each one stands in for — the command never carries the secret itself.</p>' +
+        terminalHtml(cliRows(f));
+    }
+
+    if (id === 'details') {
+      var nameBad = computeChecks()[3].state === 'fail';
+      return '<p class="lede">Everything the HostedCluster itself carries. Credentials are pasted here, ' +
+        'and the hub writes each one into a Secret on ' + esc(f.hostingCluster) + ' before it posts the cluster.</p>' +
+        '<div class="field' + (nameBad ? ' invalid' : '') + '">' +
+          '<label for="dName">Cluster name <span class="req" aria-hidden="true">*</span></label>' +
+          '<input id="dName" data-form="name" value="' + esc(f.name) + '" placeholder="dev-04" autocomplete="off">' +
+          '<span class="hint">Lowercase letters, digits and hyphens. The name check in Prerequisites ' +
+            'asks ' + esc(f.hostingCluster) + ' whether it is already taken.</span></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="dNs">Namespace</label>' +
+            '<input id="dNs" data-form="namespace" value="' + esc(f.namespace) + '"></div>' +
+          '<div class="field"><label for="dRelease">Release image</label>' +
+            '<input id="dRelease" data-form="releaseImage" value="' + esc(f.releaseImage) + '">' +
+            '<span class="hint">An image tagged <code>-multi</code> lifts the architecture check.</span></div>' +
+        '</div>' +
+        groupedFields(plat.detail, f, plat.label + ' settings');
+    }
+
+    if (id === 'nodes') {
+      var archBad = computeChecks()[5].state === 'fail';
+      return '<p class="lede">One NodePool is created with the cluster. You can add more once it is up.</p>' +
+        '<div class="field-row">' +
+          '<div class="field"><label for="dReplicas">Replicas</label>' +
+            '<input id="dReplicas" type="number" min="0" max="50" data-form="replicas" value="' + esc(f.replicas) + '"></div>' +
+          '<div class="field' + (archBad ? ' invalid' : '') + '"><label for="dArch">Architecture</label>' +
+            '<select id="dArch" data-form="arch">' + opt('amd64', 'amd64', f.arch) + opt('arm64', 'arm64', f.arch) + '</select>' +
+            '<span class="hint">Must match ' + esc(f.hostingCluster) + ' unless the release image is multi-arch.</span></div>' +
+        '</div>' +
+        ((plat.nodePool || []).length ? groupedFields(plat.nodePool, f, plat.label + ' node settings') : '');
+    }
+
+    if (id === 'network') {
+      return '<p class="lede">Set on <code>HostedCluster.spec.networking</code>. The CIDRs are the hosted ' +
+        'cluster\'s own — they do not have to avoid the hosting cluster\'s, only each other\'s.</p>' +
+        '<div class="field-row">' + netFields(plat.id).map(function (fld) { return fieldHtml(fld, f); }).join('') + '</div>';
+    }
+
+    /* identity */
+    var auto = f.hostingCluster === 'local-cluster';
+    return '<p class="lede">How the cluster shows up on the hub once it exists. None of this is part of the ' +
+      'HostedCluster — it is the ManagedCluster the hub creates for it.</p>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="dSet">Cluster set</label>' +
+          '<select id="dSet" data-form="clusterSet">' +
+            ['default', 'production', 'dev', 'edge'].map(function (v) { return opt(v, v, f.clusterSet); }).join('') +
+          '</select><span class="hint">Placements select clusters through their set.</span></div>' +
+        '<div class="field"><label for="dLabels">Extra labels</label>' +
+          '<input id="dLabels" data-form="extraLabels" value="' + esc(f.extraLabels || '') + '" placeholder="env=dev,owner=platform">' +
+          '<span class="hint">Comma separated <code>key=value</code> pairs.</span></div>' +
+      '</div>' +
+      '<label class="check-row"><input type="checkbox" data-sbool="autoImport"' + (f.autoImport ? ' checked' : '') + '>' +
+        '<span>Import to the hub when the control plane is ready ' +
+          '<span class="badge">proposal</span>' +
+          '<span class="cr-hint">' + (auto
+            ? 'On local-cluster the hypershift-addon agent already does this for you — this box only records the intent.'
+            : 'Auto-import runs only on the hub\'s own local-cluster agent, so nothing would import a cluster on ' +
+              esc(f.hostingCluster) + ' today. There is no hub-side import API behind this box yet.') +
+        '</span></span></label>';
+  }
+
+  function prereqBody() {
+    var st = state.steps, f = state.form;
+    var anyBusy = Object.keys(st.busy).length > 0;
+    var t = checkTally();
+
+    var autoHtml = AUTO_CHECKS.map(function (c) {
+      var s = autoState(c.id);
+      var res = computeChecks()[c.idx];
+      var kind = s === 'pass' ? 'pass' : s === 'fail' ? 'fail' : s === 'stale' ? 'warn' : 'idle';
+      var ico = s === 'pass' ? ICON.ready : s === 'fail' ? ICON.danger
+              : s === 'stale' ? ICON.warn : s === 'running' ? ICON.progress : '';
+      var badge = s === 'pass' ? '<span class="badge ok">Complete</span>'
+                : s === 'fail' ? '<span class="badge bad">Failed</span>'
+                : s === 'stale' ? '<span class="badge pend">Draft changed — re-run</span>'
+                : s === 'running' ? '<span class="badge">Running…</span>'
+                : s === 'wait' ? '<span class="badge pend">Waiting on the draft</span>'
+                : '<span class="badge">Not run</span>';
+      var body = (s === 'pass' || s === 'fail') ? esc(res.detail)
+               : s === 'wait' ? c.about + ' ' + esc(res.detail) + '.'
+               : c.about;
+      return '<div class="ck-card ' + kind + '">' +
+        '<div class="ck-card-top">' + (ico ? '<span class="ck-ico">' + ico + '</span>' : '') +
+        '<span class="ck-card-name">' + esc(c.title) + '</span>' + badge +
+        '<span class="ck-act"><button type="button" class="btn btn-link btn-sm" data-srun="' + c.id + '"' +
+          (s === 'wait' ? ' disabled title="Nothing to ask yet"' : '') + '>' +
+          (s === 'notrun' || s === 'wait' ? 'Run' : 'Re-run') + '</button></span></div>' +
+        '<p class="ck-card-detail">' + body + '</p></div>';
+    }).join('');
+
+    var manHtml = manualChecks().map(function (m) {
+      var done = !!st.manual[m.id];
+      return '<div class="ck-card ' + (done ? 'pass' : 'idle') + '">' +
+        '<div class="ck-card-top">' + (done ? '<span class="ck-ico">' + ICON.ready + '</span>' : '') +
+        '<span class="ck-card-name">' + esc(m.title) + '</span>' +
+        (done ? '<span class="badge ok">Confirmed</span>' : '<span class="badge">Not confirmed</span>') +
+        '<span class="ck-act"><button type="button" class="btn ' + (done ? 'btn-link' : 'btn-secondary') +
+          ' btn-sm" data-sman="' + m.id + '">' + (done ? 'Undo' : 'I confirmed this') + '</button></span></div>' +
+        '<p class="ck-card-detail">' + m.how + '</p></div>';
+    }).join('');
+
+    var nAuto = AUTO_CHECKS.filter(function (c) { return autoState(c.id) === 'pass'; }).length;
+
+    return '<div class="ck-sec"><div class="ck-sec-head"><h4>Automated</h4>' +
+        '<span class="spacer"></span>' +
+        '<span class="badge' + (nAuto === AUTO_CHECKS.length ? ' ok' : ' pend') + '">' + nAuto + '/' + AUTO_CHECKS.length + ' complete</span>' +
+        '<button type="button" class="btn btn-secondary" id="runAllChecks"' + (anyBusy ? ' disabled' : '') + '>' +
+          (anyBusy ? 'Running…' : 'Run checks') + '</button></div>' +
+      '<p>The hub can answer these itself — they are the same gates the proxy applies to the create call, ' +
+        'in the order it applies them. Running them here just asks early.</p>' + autoHtml + '</div>' +
+      '<div class="ck-sec"><div class="ck-sec-head"><h4>Manual</h4></div>' +
+      '<p>Confirm these yourself. They are outside the cluster, so neither the hub nor ' + esc(f.hostingCluster) +
+        ' can see them — but the create will fail hours later if they are wrong.</p>' + manHtml + '</div>';
+  }
+
+  /* ---- YAML view ---- */
+  function yamlPaneHtml() {
+    var f = state.form, plat = platformById(f.platform), n = f.name || '<name>';
+    var L = [];
+    var p = function (line) { L.push(line); };
+    p('# What the hub POSTs through the proxy when you press Create. The pasted');
+    p('# credentials are not in here: the hub writes each one into a Secret on');
+    p('# ' + f.hostingCluster + ' first, and the HostedCluster only names it.');
+    p('apiVersion: hypershift.openshift.io/v1beta1');
+    p('kind: HostedCluster');
+    p('metadata:');
+    p('  name: ' + n);
+    p('  namespace: ' + f.namespace);
+    p('  labels:');
+    p('    hcp.ocm.io/created-via: hcp-from-hub');
+    if (String(f.notes || '').trim()) {
+      p('  annotations:');
+      p('    hcp.ocm.io/notes: ' + JSON.stringify(String(f.notes).replace(/\n/g, ' ')));
+    }
+    p('spec:');
+    p('  release:');
+    p('    image: ' + f.releaseImage);
+    p('  pullSecret:');
+    p('    name: ' + n + '-pull-secret');
+    p('  sshKey:');
+    p('    name: ' + n + '-ssh-key');
+    p('  networking:');
+    p('    networkType: OVNKubernetes');
+    p('    clusterNetwork:');
+    p('      - cidr: ' + f.clusterCidr);
+    p('    serviceNetwork:');
+    p('      - cidr: ' + f.serviceCidr);
+    p('  controllerAvailabilityPolicy: ' + (f.cpAvailability || 'SingleReplica'));
+    p('  infrastructureAvailabilityPolicy: ' + (f.infraAvailability || 'SingleReplica'));
+    p('  platform:');
+    p('    type: ' + plat.apiType);
+    if (plat.id === 'aws') {
+      p('    aws:');
+      p('      region: ' + f.region);
+      p('      endpointAccess: ' + (f.publish || 'Public'));
+      p('      rolesRef: {}        # the hub fills these from ' + f.roleArn);
+      p('  dns:');
+      p('    baseDomain: ' + f.baseDomain);
+      p('  issuerURL: https://' + f.oidcBucket + '.s3.' + f.oidcRegion + '.amazonaws.com/' + n);
+    } else if (plat.id === 'kubevirt') {
+      p('    kubevirt:');
+      p('      baseDomainPassthrough: true');
+    }
+    if (!plat.noNodePool) {
+      p('---');
+      p('apiVersion: hypershift.openshift.io/v1beta1');
+      p('kind: NodePool');
+      p('metadata:');
+      p('  name: ' + n);
+      p('  namespace: ' + f.namespace);
+      p('spec:');
+      p('  clusterName: ' + n);
+      p('  replicas: ' + f.replicas);
+      p('  arch: ' + f.arch);
+      p('  release:');
+      p('    image: ' + f.releaseImage);
+      p('  management:');
+      p('    upgradeType: Replace');
+      p('  platform:');
+      p('    type: ' + plat.apiType);
+      if (plat.id === 'aws') {
+        p('    aws:');
+        p('      instanceType: ' + f.instanceType);
+      } else if (plat.id === 'kubevirt') {
+        p('    kubevirt:');
+        p('      compute:');
+        p('        cores: ' + f.cores);
+        p('        memory: ' + f.memory);
+        p('      rootVolume:');
+        p('        persistent:');
+        p('          size: ' + f.rootVolumeSize + 'Gi');
+        p('          storageClass: ' + f.storageClass);
+      }
+    }
+    var body = L.map(function (line) {
+      var t = esc(line);
+      if (/^\s*#/.test(t)) return '<span class="ycom">' + t + '</span>';
+      return t.replace(/^(\s*-?\s*)([A-Za-z0-9_.\/-]+)(:)/, '$1<span class="ykey">$2</span>$3');
+    }).join('\n');
+    return '<div class="code-block-wrap">' +
+      '<div class="code-block-header"><span class="code-block-title">' + esc(n) + '.yaml</span>' +
+      '<span class="code-block-actions"><button type="button" class="log-btn code-copy">Copy to clipboard</button></span></div>' +
+      '<pre class="code-block">' + body + '</pre></div>' +
+      '<p class="draft-foot-note" style="padding:10px 2px 0">Read-only in this POC. Switch YAML off to keep editing the draft.</p>';
+  }
+
+  /* ---- input plumbing ---- */
+  function stepsInput(field) {
+    var key = field.getAttribute('data-form');
+    state.steps.touched[key] = true;
+    setFormValue(key, field.value);
+    renderStepsLight();
+  }
+  function stepsSetPlatform(id) {
+    applyPlatformDefaults(state.form, id);
+    /* Sample credentials belong to the wizard, not to a draft you are filling in. */
+    platformFields(id).forEach(function (fld) {
+      if (fld.type === 'textarea' && !state.steps.touched[fld.key]) state.form[fld.key] = '';
+    });
+    state.form.platform = id;
+    netDefaults();
+    renderSteps();
+  }
+  /* Which group the page is looking at, for the rail highlight. Scrolling
+     usually decides this, but for a moment after you pick a step yourself the
+     rail follows you rather than the scroll position — the last group on the
+     page can never reach the top of the viewport, so the spy alone would send
+     the highlight somewhere you did not ask for. */
+  function stepsScrollSpy() {
+    if (!state.steps) return;
+    /* A smooth scroll to a step takes a while and crosses every step on the
+       way, so hold the highlight on the step you picked until it arrives — or
+       until it is clear it never will, because the page cannot scroll that far. */
+    if (state.steps.goto) {
+      var want = $('sg_' + state.steps.goto);
+      var arrived = want && Math.abs(want.getBoundingClientRect().top - 80) < 30;
+      if (!arrived && Date.now() < state.steps.lock) return;
+      state.steps.goto = null;
+      if (arrived) { state.steps.lock = 0; return; }
+    }
+    if (Date.now() < state.steps.lock) return;
+    var groups = sgroups(), cur = groups[0].id;
+    for (var i = 0; i < groups.length; i++) {
+      var el = $('sg_' + groups[i].id);
+      if (el && el.getBoundingClientRect().top <= 140) cur = groups[i].id;
+    }
+    if (cur === state.steps.cur) return;
+    state.steps.cur = cur;
+    document.querySelectorAll('#stepsRail li').forEach(function (li, i) {
+      li.classList.toggle('on', groups[i] && groups[i].id === cur);
+    });
+  }
+
   function openWizard() {
     state.form = {
       hostingCluster: state.hostingCluster,
@@ -3094,7 +4068,7 @@ h4.sub-h {
   }
 
   function byteLabel(v) {
-    var n = String(v).length;
+    var n = typeof v === 'number' ? v : String(v).length;
     return n < 1024 ? n + ' bytes' : (n / 1024).toFixed(1) + ' KB';
   }
   /* A pasted credential never appears in the CLI preview or the review grid —
@@ -3117,6 +4091,11 @@ h4.sub-h {
       if (!fld.flag || f[fld.key] === undefined || f[fld.key] === '') return;
       /* Pasted content is written to a file for the CLI; never echo the secret. */
       rows.push([fld.flag, fld.cliFile || String(f[fld.key])]);
+    });
+    /* The draft page asks for networking; the wizard does not, so these are
+       simply absent there and the row is skipped. */
+    netFields(p.id).forEach(function (fld) {
+      if (fld.flag && f[fld.key] !== undefined && f[fld.key] !== '') rows.push([fld.flag, String(f[fld.key])]);
     });
     rows.push(['--release-image', f.releaseImage]);
     if (!p.noNodePool) {
@@ -3157,7 +4136,7 @@ h4.sub-h {
       '<div class="code-block-header">' +
         '<span class="code-block-title">hcp from-hub</span>' +
         '<span class="code-block-actions">' +
-          '<button type="button" class="log-btn" id="cliCopy">Copy to clipboard</button>' +
+          '<button type="button" class="log-btn code-copy" id="cliCopy">Copy to clipboard</button>' +
         '</span>' +
       '</div>' +
       '<pre class="code-block">' + body + '</pre></div>';
@@ -3179,6 +4158,7 @@ h4.sub-h {
     });
     state.hostingCluster = f.hostingCluster;
     closeWizard();
+    if (state.steps) { closeSteps(); document.querySelector('[data-tab="hcp"]').setAttribute('aria-selected', 'true'); }
     openDetail(f.name);
     toast('HostedCluster "' + f.name + '" created on ' + f.hostingCluster + ' through the hub proxy.');
   }
@@ -3244,7 +4224,7 @@ h4.sub-h {
       return;
     }
     if (t.closest('#logCopy'))     { copyText(logText(), 'Job log copied.'); return; }
-    if (t.closest('#cliCopy'))     {
+    if (t.closest('.code-copy'))   {
       var pre = t.closest('.code-block-wrap').querySelector('.code-block');
       copyText(pre.innerText, 'Command copied.');
       return;
@@ -3380,7 +4360,7 @@ h4.sub-h {
     var hostingCard = t.closest('[data-hosting]');
     if (hostingCard) {
       state.form.hostingCluster = hostingCard.getAttribute('data-hosting');
-      renderWizard();
+      if (state.steps && hostingCard.closest('#panel-create-steps')) renderSteps(); else renderWizard();
       return;
     }
 
@@ -3388,11 +4368,55 @@ h4.sub-h {
 
     var platformCard = t.closest('[data-platform]');
     if (platformCard && !platformCard.disabled) {
-      state.form.platform = platformCard.getAttribute('data-platform');
+      var pid = platformCard.getAttribute('data-platform');
+      if (state.steps && platformCard.closest('#panel-create-steps')) { stepsSetPlatform(pid); return; }
+      state.form.platform = pid;
       applyPlatformDefaults(state.form, state.form.platform);
       renderWizard();
       return;
     }
+
+    var sToggle = t.closest('[data-stoggle]');
+    if (sToggle) {
+      var gid = sToggle.getAttribute('data-stoggle');
+      state.steps.open[gid] = !state.steps.open[gid];
+      state.steps.cur = gid;
+      state.steps.lock = Date.now() + 900;
+      renderSteps();
+      return;
+    }
+    var sGoto = t.closest('[data-sgoto]');
+    if (sGoto) {
+      var tid = sGoto.getAttribute('data-sgoto');
+      state.steps.open[tid] = true;
+      state.steps.cur = tid;
+      state.steps.goto = tid;
+      state.steps.lock = Date.now() + 3000;
+      renderSteps();
+      var target = $('sg_' + tid);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    var sRun = t.closest('[data-srun]');
+    if (sRun) { runChecks([sRun.getAttribute('data-srun')]); return; }
+    if (t.closest('#runAllChecks')) {
+      runChecks(AUTO_CHECKS.map(function (c) { return c.id; })
+        .filter(function (id) { return autoState(id) !== 'wait'; }));
+      return;
+    }
+    var sMan = t.closest('[data-sman]');
+    if (sMan) {
+      var mid = sMan.getAttribute('data-sman');
+      state.steps.manual[mid] = !state.steps.manual[mid];
+      renderSteps();
+      return;
+    }
+    if (t.closest('#stepsReset')) {
+      openSteps();
+      toast('Draft reset to empty.');
+      return;
+    }
+    if (t.closest('#stepsCrumb')) { e.preventDefault(); closeSteps(); renderHcp(); return; }
 
     var wizStepBtn = t.closest('[data-wizstep]');
     if (wizStepBtn && !wizStepBtn.disabled) {
@@ -3415,6 +4439,7 @@ h4.sub-h {
   document.addEventListener('input', function (e) {
     var field = e.target.closest('[data-form]');
     if (!field) return;
+    if (state.steps && field.closest('#panel-create-steps')) { stepsInput(field); return; }
     var key = field.getAttribute('data-form');
     setFormValue(key, field.value);
     // Re-render only the rail and footer so the caret stays put while typing.
@@ -3437,7 +4462,18 @@ h4.sub-h {
       return;
     }
     if (t.id === 'hostingSelect') { stopStream(); state.detail = null; state.hostingCluster = t.value; renderHcp(); return; }
+    if (t.hasAttribute && t.hasAttribute('data-sbool')) {
+      state.form[t.getAttribute('data-sbool')] = t.checked;
+      renderStepsLight();
+      return;
+    }
     if (t.hasAttribute && t.hasAttribute('data-form')) {
+      if (state.steps && t.closest('#panel-create-steps')) {
+        state.steps.touched[t.getAttribute('data-form')] = true;
+        setFormValue(t.getAttribute('data-form'), t.value);
+        renderSteps();
+        return;
+      }
       setFormValue(t.getAttribute('data-form'), t.value);
       renderWizard();
       return;
@@ -3513,6 +4549,18 @@ h4.sub-h {
   });
 
   $('openWizard').addEventListener('click', openWizard);
+
+  $('openSteps').addEventListener('click', openSteps);
+  $('stepsCancel').addEventListener('click', function () { closeSteps(); renderHcp(); });
+  $('stepsCreate').addEventListener('click', function () { createHostedCluster(); });
+  $('stepsSample').addEventListener('click', fillSample);
+  $('yamlToggle').addEventListener('change', function () {
+    state.steps.yaml = this.checked;
+    $('stepsFormView').hidden = this.checked;
+    $('stepsYamlView').hidden = !this.checked;
+    if (this.checked) $('stepsYamlView').innerHTML = yamlPaneHtml();
+  });
+  window.addEventListener('scroll', stepsScrollSpy, { passive: true });
   $('wizClose').addEventListener('click', closeWizard);
   $('wizCancel').addEventListener('click', closeWizard);
   $('wizardOverlay').addEventListener('mousedown', function (e) {
